@@ -63,3 +63,4 @@ android/app/google-services.json
 firebase.json
 pubspec.lock
 analysis_options.yaml
+lib/firebase_options.dart

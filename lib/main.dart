@@ -1,16 +1,11 @@
+import 'package:barbershop_app/barbershop_app.dart';
+import 'package:barbershop_app/firebase_options.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
 
-void main() {
-  runApp(const BarberShopApp());
-}
-
-class BarberShopApp extends StatelessWidget {
-  const BarberShopApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      home: Scaffold(body: Center(child: Text("Plantilla BarberShopApp"))),
-    );
-  }
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  runApp(const ProviderScope(child: BarberShopApp()));
 }
