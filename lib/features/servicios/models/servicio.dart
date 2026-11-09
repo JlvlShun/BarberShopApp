@@ -1,7 +1,7 @@
 class Servicio{
   final String id;
   final String nombre;
-  final double precio;
+  final int precio;
 
   const Servicio({
     required this.id,
@@ -13,7 +13,7 @@ class Servicio{
     return Servicio(
       id: id,
       nombre: map['nombre'],
-      precio: (map['precio'] as num?)?.toDouble() ?? 0.0
+      precio: (map['precio'] as num).toInt()
       ); 
   }
 
