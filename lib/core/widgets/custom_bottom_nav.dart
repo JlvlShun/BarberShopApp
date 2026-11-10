@@ -13,7 +13,7 @@ class CustomBottomNav extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authRepositoryProvider);
     return Container(
-      height: 65,
+      height: 85,
       alignment: Alignment.center,
       decoration: const BoxDecoration(
         border: Border(top: BorderSide(color: Colors.black, width: 1)),

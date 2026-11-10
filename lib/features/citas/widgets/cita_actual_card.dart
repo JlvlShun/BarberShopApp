@@ -1,5 +1,6 @@
 import 'package:barbershop_app/features/citas/models/cita.dart';
 import 'package:barbershop_app/features/citas/providers/cita_providers.dart';
+import 'package:barbershop_app/features/citas/screens/cerrar_cita_screen.dart';
 import 'package:barbershop_app/features/usuarios/providers/usuario_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,7 +13,6 @@ class ProximaCitaCard extends ConsumerWidget {
     final usuario = ref.watch(usuarioActualProvider).value;
     final proximaCita = ref.watch(proximaCitaProvider(usuario!.id));
     final Cita? citaActual = proximaCita.value;
-    final repositorioCitas = ref.watch(citaRepositoryProvider);
 
     return Container(
       width: double.infinity,
@@ -75,43 +75,12 @@ class ProximaCitaCard extends ConsumerWidget {
               ),
               onPressed: citaActual == null
                   ? null
-                  : () async {
-                      if (context.mounted) {
-                        final estado = await showDialog<EstadoCita>(
-                          context: context,
-                          builder: (ctx) => AlertDialog(
-                            title: const Text('Cerrar cita'),
-                            content: Text(
-                              '¿Se completó la cita con ${citaActual.nombreCliente}?',
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () =>
-                                    Navigator.pop(ctx, EstadoCita.cancelada),
-                                child: const Text(
-                                  'No, marcar cancelada',
-                                  style: TextStyle(color: Colors.red),
-                                ),
-                              ),
-                              ElevatedButton(
-                                onPressed: () =>
-                                    Navigator.pop(ctx, EstadoCita.completada),
-                                child: const Text(
-                                  'Si, marcar completada',
-                                  style: TextStyle(color: Colors.green),
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                        if (estado != null) {
-                          repositorioCitas.actualizarEstadoCita(
-                            citaActual.id,
-                            estado,
-                          );
-                        }
-                      }
-                    },
+                  : () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const CerrarCitaScreen(),
+                      ),
+                    ),
               child: const Text(
                 'Cerrar cita',
                 style: TextStyle(fontWeight: FontWeight.bold),

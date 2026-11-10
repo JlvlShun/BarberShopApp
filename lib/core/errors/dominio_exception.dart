@@ -5,3 +5,8 @@ class DominioException implements Exception {
   @override
   String toString() => mensaje;
 }
+
+int validarPositivo(int valor, String campo) {
+  if (valor <= 0) throw DominioException('$campo debe ser mayor que 0');
+  return valor;
+}
