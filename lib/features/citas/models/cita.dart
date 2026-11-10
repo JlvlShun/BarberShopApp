@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-enum EstadoCita { pendiente, completada, cobrada, cancelada }
+enum EstadoCita { pendiente, completada, cancelada }
 
 class Cita {
   final String id;
@@ -22,11 +22,11 @@ class Cita {
   factory Cita.fromMap(Map<String, dynamic> map, String id) {
     return Cita(
       id: id,
-      idBarbero: map['idBarbero'],
-      nombreBarbero: map['nombreBarbero'],
-      nombreCliente: map['nombreCliente'],
+      idBarbero: map['idBarbero'] as String,
+      nombreBarbero: map['nombreBarbero'] as String,
+      nombreCliente: map['nombreCliente'] as String,
       fecha: (map['fecha'] as Timestamp).toDate(),
-      estado: EstadoCita.values.byName(map['estado']),
+      estado: EstadoCita.values.byName(map['estado'] as String),
     );
   }
 
