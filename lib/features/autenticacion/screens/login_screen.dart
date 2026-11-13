@@ -12,6 +12,37 @@ class LoginScreen extends ConsumerStatefulWidget {
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final ctrlCorreo = TextEditingController();
   final ctrlContrasenia = TextEditingController();
+  bool cargando = false;
+  String? error;
+
+  @override
+  void dispose() {
+    ctrlCorreo.dispose();
+    ctrlContrasenia.dispose();
+    super.dispose();
+  }
+
+  Future<void> ingresar() async {
+    final correo = ctrlCorreo.text.trim();
+    final contrasenia = ctrlContrasenia.text;
+    if (correo.isEmpty || contrasenia.isEmpty) {
+      setState(() => error = 'Ingresa tu correo y contraseña');
+      return;
+    }
+
+    setState(() {
+      cargando = true;
+      error = null;
+    });
+    try {
+      await ref.read(authRepositoryProvider).iniciarSesion(correo, contrasenia);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => error = e.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => cargando = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
