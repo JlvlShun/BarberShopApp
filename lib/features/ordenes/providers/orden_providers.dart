@@ -1,0 +1,15 @@
+import 'package:barbershop_app/core/providers/firebase_providers.dart';
+import 'package:barbershop_app/features/ordenes/repositories/orden_repository.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../models/orden.dart';
+
+final ordenRepositoryProvider = Provider(
+  (ref) => OrdenRepository(ref.watch(firestoreProvider)),
+);
+final ordenesPendientesProvider = StreamProvider.autoDispose<List<Orden>>(
+  (ref) => ref.watch(ordenRepositoryProvider).obtenerOrdenesPendientes(),
+);
+final ordenProvider = StreamProvider.autoDispose.family<Orden?, String>(
+  (ref, id) => ref.watch(ordenRepositoryProvider).obtenerOrden(id),
+);
