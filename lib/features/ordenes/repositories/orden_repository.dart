@@ -1,4 +1,4 @@
-import 'package:barbershop_app/core/errors/dominio_exception.dart';
+import 'package:barbershop_app/core/errors/domain_exception.dart';
 import 'package:barbershop_app/features/ordenes/models/orden.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
@@ -45,9 +45,9 @@ class OrdenRepository {
     await _baseDatos.runTransaction((trans) async {
       final citaRef = _citas.doc(cita.id);
       final citaSnap = await trans.get(citaRef);
-      if (!citaSnap.exists) throw const DominioException('La cita no existe');
+      if (!citaSnap.exists) throw const DomainException('La cita no existe');
       if (citaSnap.data()!['estado'] != EstadoCita.pendiente.name) {
-        throw const DominioException('La cita ya no está pendiente');
+        throw const DomainException('La cita ya no está pendiente');
       }
       trans.update(citaRef, {'estado': EstadoCita.completada.name});
       trans.set(_ordenes.doc(orden.id), orden.toMap());
@@ -72,11 +72,9 @@ class OrdenRepository {
     await _baseDatos.runTransaction((trans) async {
       final ref = _ordenes.doc(id);
       final snapshot = await trans.get(ref);
-      if (!snapshot.exists) throw DominioException('La orden no existe');
+      if (!snapshot.exists) throw DomainException('La orden no existe');
       if (snapshot.data()!['estado'] != EstadoOrden.pendiente.name) {
-        throw const DominioException(
-          'Solo se pueden anular ordenes pendientes',
-        );
+        throw const DomainException('Solo se pueden anular ordenes pendientes');
       }
       trans.update(ref, {'estado': EstadoOrden.anulada.name});
     });

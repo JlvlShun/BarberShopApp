@@ -1,4 +1,4 @@
-import '../../../core/errors/dominio_exception.dart';
+import '../../../core/errors/domain_exception.dart';
 
 class Servicio {
   final String id;
