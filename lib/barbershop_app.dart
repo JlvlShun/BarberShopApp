@@ -1,9 +1,8 @@
 import 'package:barbershop_app/features/autenticacion/providers/auth_providers.dart';
-import 'package:barbershop_app/features/citas/screens/agenda_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:barbershop_app/screens/Acceso/acceso_screen.dart';
+import 'package:barbershop_app/screens/agrenda/agenda_screen.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'features/autenticacion/screens/login_screen.dart';
 
 class BarberShopApp extends ConsumerWidget {
   const BarberShopApp({super.key});
