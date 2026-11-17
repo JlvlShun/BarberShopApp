@@ -21,19 +21,3 @@ final usuarioActualProvider = StreamProvider<Usuario?>((ref) {
   if (uid == null) return Stream.value(null);
   return ref.watch(usuarioRepositoryProvider).obtenerUsuarioActual(uid);
 });
-
-final usuariosProvider = FutureProvider.autoDispose<List<Usuario>>(
-  (ref) => ref.watch(usuarioRepositoryProvider).obtenerListaUsuarios(),
-);
-
-final adminsProvider = FutureProvider.autoDispose<List<Usuario>>(
-  (ref) => ref.watch(usuarioRepositoryProvider).obtenerListaAdmins(),
-);
-
-final cajerosProvider = FutureProvider.autoDispose<List<Usuario>>(
-  (ref) => ref.watch(usuarioRepositoryProvider).obtenerListaCajeros(),
-);
-
-final barberosProvider = FutureProvider.autoDispose<List<Usuario>>(
-  (ref) => ref.watch(usuarioRepositoryProvider).obtenerListaBarberos(),
-);

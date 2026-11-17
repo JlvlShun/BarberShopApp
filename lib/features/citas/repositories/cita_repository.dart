@@ -1,3 +1,4 @@
+import 'package:barbershop_app/core/errors/domain_exception.dart';
 import 'package:barbershop_app/features/usuarios/models/usuario.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
@@ -10,51 +11,60 @@ class CitaRepository {
   CollectionReference<Map<String, dynamic>> get _coleccion =>
       _baseDatos.collection('citas');
 
-  Stream<List<Cita>> obtenerCitas() {
-    return _coleccion
-        .orderBy('fecha', descending: false)
-        .snapshots()
-        .map(
-          (snapshot) => snapshot.docs
-              .map((doc) => Cita.fromMap(doc.data(), doc.id))
-              .toList(),
-        );
+  List<Cita> _mapear(QuerySnapshot<Map<String, dynamic>> snapshot) =>
+      snapshot.docs.map((doc) => Cita.fromMap(doc.data(), doc.id)).toList();
+
+  Stream<List<Cita>> obtenerCitas({DateTime? desde, DateTime? hasta}) {
+    Query<Map<String, dynamic>> query = _coleccion;
+    if (desde != null) {
+      query = query.where(
+        'fecha',
+        isGreaterThanOrEqualTo: Timestamp.fromDate(desde),
+      );
+    }
+    if (hasta != null) {
+      query = query.where('fecha', isLessThan: Timestamp.fromDate(hasta));
+    }
+
+    return query.orderBy('fecha', descending: false).snapshots().map(_mapear);
   }
 
-  Stream<List<Cita>> obtenerCitasPorUsuario({required String uid}) {
-    return _coleccion
-        .where('idBarbero', isEqualTo: uid)
-        .orderBy('fecha', descending: false)
-        .snapshots()
-        .map(
-          (snapshot) => snapshot.docs
-              .map((doc) => Cita.fromMap(doc.data(), doc.id))
-              .toList(),
-        );
+  Stream<List<Cita>> obtenerCitasPorUsuario({
+    required String uid,
+    DateTime? desde,
+    DateTime? hasta,
+  }) {
+    Query<Map<String, dynamic>> query = _coleccion.where(
+      'idBarbero',
+      isEqualTo: uid,
+    );
+    if (desde != null) {
+      query = query.where(
+        'fecha',
+        isGreaterThanOrEqualTo: Timestamp.fromDate(desde),
+      );
+    }
+    if (hasta != null) {
+      query = query.where('fecha', isLessThan: Timestamp.fromDate(hasta));
+    }
+
+    return query.orderBy('fecha', descending: false).snapshots().map(_mapear);
   }
 
   Stream<Cita?> obtenerProximaCita({required String uid}) {
     return _coleccion
         .where('estado', isEqualTo: EstadoCita.pendiente.name)
         .where('idBarbero', isEqualTo: uid)
-        .orderBy('fecha', descending: false)
+        .orderBy('fecha')
         .limit(1)
         .snapshots()
-        .map((snapshot) {
-          if (snapshot.docs.isEmpty) return null;
-          final doc = snapshot.docs.first;
-          return Cita.fromMap(doc.data(), doc.id);
-        });
-  }
-
-  Stream<List<Cita>> obtenerCitasCompletadas() {
-    return _coleccion
-        .where('estado', isEqualTo: EstadoCita.completada.name)
-        .snapshots()
         .map(
-          (snapshot) => snapshot.docs
-              .map((doc) => Cita.fromMap(doc.data(), doc.id))
-              .toList(),
+          (snapshot) => snapshot.docs.isEmpty
+              ? null
+              : Cita.fromMap(
+                  snapshot.docs.first.data(),
+                  snapshot.docs.first.id,
+                ),
         );
   }
 
@@ -64,17 +74,15 @@ class CitaRepository {
     required String idBarbero,
     required DateTime fecha,
   }) async {
-    final timestampBusqueda = Timestamp.fromDate(fecha);
     final querySnapshot = await _coleccion
         .where('idBarbero', isEqualTo: idBarbero)
-        .where('fecha', isEqualTo: timestampBusqueda)
+        .where('fecha', isEqualTo: Timestamp.fromDate(fecha))
         .where('estado', isEqualTo: EstadoCita.pendiente.name)
         .limit(1)
         .get();
     if (querySnapshot.docs.isEmpty) {
       return null;
     }
-
     final doc = querySnapshot.docs.first;
     return Cita.fromMap(doc.data(), doc.id);
   }
@@ -86,11 +94,17 @@ class CitaRepository {
     Usuario barbero,
   ) => _coleccion.doc(id).update({
     'nombreCliente': nombreCliente,
-    'fecha': fecha,
+    'fecha': Timestamp.fromDate(fecha),
     'idBarbero': barbero.id,
     'nombreBarbero': barbero.nombre,
   });
 
-  Future<void> actualizarEstadoCita(String id, EstadoCita estado) =>
-      _coleccion.doc(id).update({'estado': estado.name});
+  Future<void> actualizarEstadoCita(String id, EstadoCita estado) {
+    if (estado == EstadoCita.completada) {
+      throw const DomainException(
+        'La cita ya ha sido completada, solo se puede cancelar una cita pendiente',
+      );
+    }
+    return _coleccion.doc(id).update({'estado': estado.name});
+  }
 }

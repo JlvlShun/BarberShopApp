@@ -20,7 +20,3 @@ final citasPorUsuarioProvider = StreamProvider.autoDispose
 final proximaCitaProvider = StreamProvider.family<Cita?, String>(
   (ref, id) => ref.watch(citaRepositoryProvider).obtenerProximaCita(uid: id),
 );
-
-final citasEnAtencion = StreamProvider.autoDispose<List<Cita>>(
-  (ref) => ref.watch(citaRepositoryProvider).obtenerCitasCompletadas(),
-);
