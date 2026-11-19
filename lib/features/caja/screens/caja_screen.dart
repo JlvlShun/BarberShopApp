@@ -23,7 +23,7 @@ class _CajaScreenState extends ConsumerState<CajaScreen> {
       filtro.fechaSeleccionada);
 
     final ventasAsync = ref.watch(
-      ventasPorFechaProvider((rango['inicio']!, rango['fin']!))
+      transaccionesPorFechaProvider((rango['inicio']!, rango['fin']!))
     );
 
     return Scaffold(

@@ -1,5 +1,5 @@
 import 'package:barbershop_app/features/caja/functions/caja_fechas.dart';
-import 'package:barbershop_app/features/caja/models/caja.dart';
+import 'package:barbershop_app/features/caja/models/caja_filtro.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 //manejo del periodo actual y fecha actual
