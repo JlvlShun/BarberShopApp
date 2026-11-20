@@ -1,261 +1,169 @@
-import 'package:barbershop_app/features/caja/providers/caja_providers.dart';
 import 'package:flutter/material.dart';
-
 import 'package:barbershop_app/features/caja/functions/caja_fechas.dart';
 import 'package:barbershop_app/features/caja/providers/caja_filtro_providers.dart';
 // importamos firestore para conectarnos con la base de datos
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class CajaScreen extends ConsumerStatefulWidget {
+import 'package:barbershop_app/features/caja/providers/caja_providers.dart';
+//imports de app bar y navigator bar
+import 'package:barbershop_app/core/widgets/custom_app_bar.dart';
+import 'package:barbershop_app/core/widgets/custom_bottom_nav.dart';
+
+import 'package:barbershop_app/features/usuarios/providers/usuario_providers.dart';
+
+import 'package:barbershop_app/features/caja/widgets/caja_fecha_navegacion.dart';
+
+import 'package:barbershop_app/features/caja/widgets/caja_admin_view.dart';
+import 'package:barbershop_app/features/caja/widgets/caja_barbero_view.dart';
+import 'package:barbershop_app/features/usuarios/models/usuario.dart';
+
+import 'package:barbershop_app/features/autenticacion/providers/auth_providers.dart';
+
+class CajaScreen extends ConsumerWidget {
   const CajaScreen({super.key});
 
   @override
-  ConsumerState<CajaScreen> createState() => _CajaScreenState();
-}
-
-class _CajaScreenState extends ConsumerState<CajaScreen> {
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final filtro = ref.watch(cajaFiltroProvider);
 
-    final rango = obtenerInicioFin(
-      filtro.periodo, 
-      filtro.fechaSeleccionada);
+    final usuarioAsync = ref.watch(usuarioActualProvider);
 
-    final ventasAsync = ref.watch(
-      transaccionesPorFechaProvider((rango['inicio']!, rango['fin']!))
+    final fechas = obtenerInicioFin(filtro.periodo, filtro.fechaSeleccionada);
+
+    final transaccionesAsync = ref.watch(
+      transaccionesPorFechaProvider((fechas['inicio']!, fechas['fin']!)),
     );
 
+    final ordenesAsync = ref.watch(ordenesCajaProvider);
+
     return Scaffold(
-      backgroundColor: Colors.black,
-
-      appBar: AppBar(
-        backgroundColor: const Color.fromARGB(255, 57, 126, 114),
-
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Caja',
-              style: TextStyle(color: Colors.white, fontSize: 20),
-            ),
-            Text(
-              'Brayan * Dueño',
-              style: TextStyle(color: Colors.white54, fontSize: 11),
-            ),
-          ],
-        ),
-
-        actions: [
+      appBar: CustomAppBar(
+        titulo: 'Caja',
+        subtitulo: usuarioAsync.value == null
+            ? 'Cargando usuario'
+            : '${usuarioAsync.value!.nombre} - ${usuarioAsync.value!.rol.name}',
+        acciones: [
           TextButton(
             onPressed: () {
-                ref.read(cajaFiltroProvider.notifier).cambiarTipoPeriodo('Dia');
+              ref.read(cajaFiltroProvider.notifier).cambiarTipoPeriodo('Dia');
             },
             child: Text(
               'Dia',
               style: TextStyle(
-                color: filtro.periodo == 'Dia' ? Colors.deepPurple : Colors.white54,
+                color: filtro.periodo == 'Dia'
+                    ? Theme.of(context).colorScheme.secondary
+                    : Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
           ),
-
           TextButton(
             onPressed: () {
-                ref.read(cajaFiltroProvider.notifier).cambiarTipoPeriodo('Semana');
+              ref
+                  .read(cajaFiltroProvider.notifier)
+                  .cambiarTipoPeriodo('Semana');
             },
             child: Text(
               'Semana',
               style: TextStyle(
-                color: filtro.periodo == 'Semana' ? Colors.deepPurple : Colors.white54,
+                color: filtro.periodo == 'Semana'
+                    ? Theme.of(context).colorScheme.secondary
+                    : Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
           ),
-
           TextButton(
-            onPressed: () { 
-                ref.read(cajaFiltroProvider.notifier).cambiarTipoPeriodo('Mes');
+            onPressed: () {
+              ref.read(cajaFiltroProvider.notifier).cambiarTipoPeriodo('Mes');
             },
             child: Text(
               'Mes',
               style: TextStyle(
-                color: filtro.periodo == 'Mes' ? Colors.deepPurple : Colors.white54,
+                color: filtro.periodo == 'Mes'
+                    ? Theme.of(context).colorScheme.secondary
+                    : Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
           ),
         ],
       ),
 
-      body: Padding(
+      bottomNavigationBar: usuarioAsync.when(
+        data: (usuario) {
+          if (usuario == null) {
+            return const SizedBox.shrink();
+          }
+
+          return CustomBottomNav(
+            rol: usuario.rol,
+            selectedIndex: 0,
+            onDestinationSelected: (index) async {
+              if (index == 2) {
+                await ref.read(authRepositoryProvider).cerrarSesion();
+              }
+            },
+          );
+        },
+        loading: () => const SizedBox.shrink(),
+        error: (error, stack) => const SizedBox.shrink(),
+      ),
+
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
-            Row(
-              children: [
-                IconButton(
-                  onPressed: () {
-                    ref.read(cajaFiltroProvider.notifier).moverFecha(-1);
-                  },
-                  icon: Icon(Icons.chevron_left),
-                ),
-
-                Expanded(
-                  child: Center(
-                    child: Text(
-                      obtenerTextoPeriodo(filtro.periodo, filtro.fechaSeleccionada),
-                      style: const TextStyle(color: Colors.white),
-                    ),
-                  ),
-                ),
-
-                IconButton(
-                  onPressed: () {
-                    ref.read(cajaFiltroProvider.notifier).moverFecha(1);
-                  },
-                  icon: Icon(Icons.chevron_right),
-                ),
-              ],
+            CajaFechaNavegacion(
+              textoPeriodo: obtenerTextoPeriodo(
+                filtro.periodo,
+                filtro.fechaSeleccionada,
+              ),
+              onAnterior: () {
+                ref.read(cajaFiltroProvider.notifier).moverFecha(-1);
+              },
+              onSiguiente: () {
+                ref.read(cajaFiltroProvider.notifier).moverFecha(1);
+              },
             ),
 
             const SizedBox(height: 20),
-            
-            ventasAsync.when(
+
+            usuarioAsync.when(
               loading: () => const CircularProgressIndicator(),
+              error: (error, stack) => Text('Error usuario: $error'),
 
-              error: (error, stackTrace) => Text(
-                  'Error: $error',
-                  style: const TextStyle(color: Colors.red),
-                  ),
-
-              data: (snapshot) {
-                  final ventas = snapshot.docs;
-
-                  int cantidadCortes = 0;
-
-                for (var venta in ventas) {
-                  if (venta['tipo'] == 'corte') {
-                    cantidadCortes++;
-                  }
-                }
-                int efectivo = 0;
-
-                for (var venta in ventas) {
-                  if (venta['metodoPago'] == 'efectivo') {
-                    efectivo += venta['montoTotal'] as int;
-                  }
+              data: (usuario) {
+                if (usuario == null) {
+                  return const Text('Usuario no encontrado');
                 }
 
-                int dineroTotal = 0;
-
-                for (var venta in ventas) {
-                  dineroTotal += venta['montoTotal'] as int;
+                if (usuario.rol != Rol.admin && usuario.rol != Rol.barbero) {
+                  return const Text('No tienes acceso a caja');
                 }
 
-                int cantidadVentasProducto = 0;
+                return transaccionesAsync.when(
+                  loading: () => const CircularProgressIndicator(),
+                  error: (error, stack) => Text('Error transacciones: $error'),
 
-                for (var venta in ventas) {
-                  if (venta['tipo'] == 'producto') {
-                    cantidadVentasProducto++;
-                  }
-                }
+                  data: (transacciones) {
+                    return ordenesAsync.when(
+                      loading: () => const CircularProgressIndicator(),
+                      error: (error, stack) => Text('Error ordenes: $error'),
 
-                int dineroTotalVentasProductos = 0;
+                      data: (ordenes) {
+                        if (usuario.rol == Rol.admin) {
+                          return CajaAdminView(
+                            transacciones: transacciones,
+                            ordenes: ordenes,
+                          );
+                        }
 
-                for (var venta in ventas) {
-                  if (venta['tipo'] == 'producto') {
-                    dineroTotalVentasProductos += venta['montoTotal'] as int;
-                  }
-                }
-                
-                return Column(
-                  children: [
-                    SizedBox(
-                      width: 300,
-                      height: 200,
-                      child: Card(
-                        elevation: 4,
-                        child: Center(
-                          child: Text(
-                            'Dinero esperado en caja: $efectivo',
-                            style: TextStyle(color: Colors.red),
-                          ),
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: 20),
-
-                    Row(
-                      children: [
-                        Expanded(
-                          child: SizedBox(
-                            height: 100,
-                            child: Card(
-                              child: Center(
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text(
-                                      '\$$dineroTotal',
-                                      style: TextStyle(color: Colors.red),
-                                    ),
-                                    Center(
-                                      child: Text(
-                                        '$cantidadCortes cortes realizados',
-                                        style: TextStyle(
-                                          color: Colors.blue,
-                                          fontSize: 12,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-
-                        Expanded(
-                          child: SizedBox(
-                            height: 100,
-                            child: Card(
-                              child: Center(
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text(
-                                      'Ventas \$$dineroTotalVentasProductos',
-                                      style: TextStyle(color: Colors.red),
-                                    ),
-                                    Center(
-                                      child: Text(
-                                        '$cantidadVentasProducto productos vendidos',
-                                        style: TextStyle(
-                                          color: Colors.blue,
-                                          fontSize: 11,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          child: SizedBox(
-                            height: 100,
-                            child: Card(
-                              child: Center(
-                                child: Text(
-                                  'Gastos',
-                                  style: TextStyle(color: Colors.red),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+                        return CajaBarberoView(
+                          usuario: usuario,
+                          transacciones: transacciones,
+                          ordenes: ordenes,
+                        );
+                      },
+                    );
+                  },
                 );
               },
             ),

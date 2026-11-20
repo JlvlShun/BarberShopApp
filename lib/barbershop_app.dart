@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'features/autenticacion/screens/login_screen.dart';
+//theme de la app
+import 'package:barbershop_app/core/theme/app_theme.dart';
 
 class BarberShopApp extends ConsumerWidget {
   const BarberShopApp({super.key});
@@ -36,7 +38,7 @@ class BarberShopApp extends ConsumerWidget {
     final usuarioState = ref.watch(usuarioActualProvider);
     return MaterialApp(
       title: 'Aplicación',
-      theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.indigo),
+      theme: AppTheme.dark,
 
       home: authState.when(
         data: (authUser) {

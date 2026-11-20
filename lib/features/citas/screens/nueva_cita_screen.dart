@@ -1,4 +1,4 @@
-import 'package:barbershop_app/core/widgets/custom_app_bar.dart';
+/*import 'package:barbershop_app/core/widgets/custom_app_bar.dart';
 import 'package:barbershop_app/features/citas/models/cita.dart';
 import 'package:barbershop_app/features/usuarios/providers/usuario_providers.dart';
 import 'package:flutter/material.dart';
@@ -151,3 +151,4 @@ class _NuevaCitaScreenState extends ConsumerState<NuevaCitaScreen> {
     );
   }
 }
+*/
