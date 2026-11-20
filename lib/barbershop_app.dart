@@ -9,13 +9,18 @@ class BarberShopApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authStateProvider);
 
+    // REEMPLAZAR LA CONMUTACIÓN QUE HAGAN
     return MaterialApp(
       title: 'Aplicación',
       theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.indigo),
       home: authState.when(
         data: (user) => user == null
-            ? const Scaffold(body: Center(child: const Text('LOGIN SCREEN')))
-            : const Scaffold(body: Center(child: const Text('HOMESCREEN'))),
+            ? const Scaffold(
+                body: Center(child: Text('COLOCAR LOGIN SCREEN ACA')),
+              )
+            : const Scaffold(
+                body: Center(child: Text('COLOCAR HOMESCREEN DE USUARIO ACA')),
+              ),
         loading: () =>
             const Scaffold(body: Center(child: CircularProgressIndicator())),
         error: (e, _) => Scaffold(body: Center(child: Text('Error: $e'))),
