@@ -1,4 +1,4 @@
-import 'package:barbershop_app/core/errors/dominio_exception.dart';
+import 'package:barbershop_app/core/errors/domain_exception.dart';
 import 'package:barbershop_app/features/usuarios/models/usuario.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
@@ -101,7 +101,9 @@ class CitaRepository {
 
   Future<void> actualizarEstadoCita(String id, EstadoCita estado) {
     if (estado == EstadoCita.completada) {
-      throw const DominioException('La cita ya ha sido completada, solo se puede cancelar una cita pendiente');
+      throw const DomainException(
+        'La cita ya ha sido completada, solo se puede cancelar una cita pendiente',
+      );
     }
     return _coleccion.doc(id).update({'estado': estado.name});
   }

@@ -1,4 +1,4 @@
-import 'package:barbershop_app/core/errors/dominio_exception.dart';
+import 'package:barbershop_app/core/errors/domain_exception.dart';
 import 'package:barbershop_app/features/catalogo/models/producto.dart';
 import 'package:barbershop_app/features/catalogo/models/servicio.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -58,12 +58,12 @@ class Orden {
     String? barberoId,
   ) {
     if (productos.isEmpty && servicios.isEmpty) {
-      throw const DominioException(
+      throw const DomainException(
         'La orden debe contener al menos un producto o un servicio',
       );
     }
     if (servicios.isNotEmpty && barberoId == null) {
-      throw const DominioException(
+      throw const DomainException(
         'La orden debe indicar el barbero que realizó el servicio',
       );
     }

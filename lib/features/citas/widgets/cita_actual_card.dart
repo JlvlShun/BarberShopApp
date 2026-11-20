@@ -2,7 +2,7 @@ import 'package:barbershop_app/features/citas/models/cita.dart';
 import 'package:barbershop_app/features/citas/providers/cita_providers.dart';
 import 'package:barbershop_app/features/citas/screens/cerrar_cita_screen.dart';
 import 'package:barbershop_app/features/usuarios/providers/usuario_providers.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class ProximaCitaCard extends ConsumerWidget {

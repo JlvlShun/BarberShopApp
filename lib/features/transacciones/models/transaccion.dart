@@ -1,4 +1,4 @@
-import 'package:barbershop_app/core/errors/dominio_exception.dart';
+import 'package:barbershop_app/core/errors/domain_exception.dart';
 import 'package:barbershop_app/features/ordenes/models/orden.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
@@ -31,31 +31,29 @@ class Transaccion {
     this.idTransaccionOriginal,
   }) {
     if (idCaja.isEmpty) {
-      throw const DominioException('La transacción debe tener una caja');
+      throw const DomainException('La transacción debe tener una caja');
     }
     if (concepto.trim().isEmpty) {
-      throw const DominioException('La transacción debe tener un concepto');
+      throw const DomainException('La transacción debe tener un concepto');
     }
     if (monto == 0) {
-      throw const DominioException('El monto no puede ser cero');
+      throw const DomainException('El monto no puede ser cero');
     }
     switch (tipoTransaccion) {
       case TipoTransaccion.ingreso:
         if (monto < 0) {
-          throw const DominioException('Un ingreso debe tener monto positivo');
+          throw const DomainException('Un ingreso debe tener monto positivo');
         }
       case TipoTransaccion.egreso:
         if (monto > 0) {
-          throw const DominioException('Un egreso debe tener monto negativo');
+          throw const DomainException('Un egreso debe tener monto negativo');
         }
       case TipoTransaccion.reembolso:
         if (monto > 0) {
-          throw const DominioException(
-            'Un reembolso debe tener monto negativo',
-          );
+          throw const DomainException('Un reembolso debe tener monto negativo');
         }
         if (idTransaccionOriginal == null) {
-          throw const DominioException(
+          throw const DomainException(
             'Un reembolso debe indicar la transacción original',
           );
         }
@@ -71,7 +69,7 @@ class Transaccion {
     required DateTime fecha,
   }) {
     if (orden.estado != EstadoOrden.pendiente) {
-      throw const DominioException('Solo se pueden cobrar órdenes pendientes');
+      throw const DomainException('Solo se pueden cobrar órdenes pendientes');
     }
     final cliente = orden.nombreCliente;
     return Transaccion(
@@ -119,7 +117,7 @@ class Transaccion {
     String? concepto,
   }) {
     if (original.tipoTransaccion != TipoTransaccion.ingreso) {
-      throw const DominioException('Solo se puede reembolsar un ingreso');
+      throw const DomainException('Solo se puede reembolsar un ingreso');
     }
     return Transaccion(
       id: id,

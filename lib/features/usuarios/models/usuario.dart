@@ -1,4 +1,4 @@
-import '../../../core/errors/dominio_exception.dart';
+import '../../../core/errors/domain_exception.dart';
 
 enum Rol { admin, barbero, cajero }
 
@@ -19,15 +19,15 @@ class Usuario {
     required this.porcentajeComision,
   }) {
     if (roles.isEmpty) {
-      throw const DominioException('El usuario debe tener al menos un rol');
+      throw const DomainException('El usuario debe tener al menos un rol');
     }
     if (porcentajeComision < 0 || porcentajeComision > 100) {
-      throw const DominioException(
+      throw const DomainException(
         'La comisión debe ser un valor entre 0 y 100',
       );
     }
     if (roles.contains(Rol.barbero) && porcentajeComision == 0) {
-      throw const DominioException(
+      throw const DomainException(
         'Un barbero debe tener una comisión mayor a 0',
       );
     }

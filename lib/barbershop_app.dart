@@ -1,6 +1,6 @@
 import 'package:barbershop_app/features/autenticacion/providers/auth_providers.dart';
 import 'package:barbershop_app/features/citas/screens/agenda_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'features/autenticacion/screens/login_screen.dart';
