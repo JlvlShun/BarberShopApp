@@ -152,8 +152,7 @@ class TransaccionRepository {
         .map(_aLista);
   }
 
-  Stream<List<Transaccion>> observarPorMes(int anio, int mes) =>
-      observarPorCaja(Caja.idPara(DateTime(anio, mes)));
+
 
   Stream<List<Transaccion>> observarPorUsuario(
     String idUsuario, {

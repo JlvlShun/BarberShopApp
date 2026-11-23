@@ -39,19 +39,3 @@ String formatearMonto(int monto) {
 
 bool mismoDia(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month && a.day == b.day;
-
-extension HoraX on DateTime {
-  /// 09:05
-  String get hhmm =>
-      '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
-}
-
-String formatoClp(int monto) {
-  final digitos = monto.abs().toString();
-  final b = StringBuffer();
-  for (var i = 0; i < digitos.length; i++) {
-    if (i > 0 && (digitos.length - i) % 3 == 0) b.write('.');
-    b.write(digitos[i]);
-  }
-  return '${monto < 0 ? '-' : ''}\$$b';
-}
