@@ -21,3 +21,9 @@ final usuarioActualProvider = StreamProvider<Usuario?>((ref) {
   if (uid == null) return Stream.value(null);
   return ref.watch(usuarioRepositoryProvider).obtenerUsuarioActual(uid);
 });
+
+final barberosProvider = FutureProvider<List<Usuario>>((ref) {
+  return ref
+      .watch(usuarioRepositoryProvider)
+      .obtenerUsuariosPorRol(Rol.barbero);
+});
