@@ -2,10 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import 'colors.dart';
 
+/// Conserva los espacios, tipos de texto y decoraciones usados en la aplicación.
 class AppStyles {
   AppStyles._();
 
-  // Espaciados y radios
+  // Separaciones y esquinas para mantener una composición uniforme.
   static const EdgeInsets paddingPantalla = EdgeInsets.symmetric(
     horizontal: 20,
     vertical: 16,
@@ -16,7 +17,7 @@ class AppStyles {
   static const double radioBoton = 12;
   static const double radioChip = 20;
 
-  // Estilos de texto
+  // Tipografías definidas para títulos, textos de ayuda y datos importantes.
   static const TextStyle marca = TextStyle(
     fontFamily: 'serif',
     fontSize: 25,
@@ -78,7 +79,7 @@ class AppStyles {
     fontFeatures: [FontFeature.tabularFigures()],
   );
 
-  // Decoraciones de tarjetas y estados
+  // Decoraciones reutilizadas en tarjetas, avisos y mensajes de error.
   static BoxDecoration get tarjeta => BoxDecoration(
     color: AppColors.tarjeta,
     borderRadius: BorderRadius.circular(radioTarjeta),

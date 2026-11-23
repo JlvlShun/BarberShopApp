@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:barbershop_app/core/theme/styles.dart';
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String titulo;
@@ -15,6 +16,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
+      automaticallyImplyLeading: false,
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
@@ -22,7 +24,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
           Text(titulo),
 
           if (subtitulo != null)
-            Text(subtitulo!, style: Theme.of(context).textTheme.bodySmall),
+            Text(subtitulo!, style: AppStyles.subtitulo),
         ],
       ),
       actions: acciones,

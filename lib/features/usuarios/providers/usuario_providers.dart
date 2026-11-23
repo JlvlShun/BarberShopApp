@@ -21,3 +21,21 @@ final usuarioActualProvider = StreamProvider<Usuario?>((ref) {
   if (uid == null) return Stream.value(null);
   return ref.watch(usuarioRepositoryProvider).obtenerUsuarioActual(uid);
 });
+
+// Obtiene solo los usuarios activos con rol barbero o admin (quienes atienden cortes).
+final barberosActivosProvider = FutureProvider<List<Usuario>>((ref) async {
+  final todos = await ref.watch(usuarioRepositoryProvider).obtenerListaUsuarios();
+  return todos
+      .where(
+        (u) =>
+            u.estaActivo &&
+            (u.roles.contains(Rol.barbero) || u.roles.contains(Rol.admin)),
+      )
+      .toList();
+});
+
+final barberosProvider = FutureProvider<List<Usuario>>((ref) {
+  return ref
+      .watch(usuarioRepositoryProvider)
+      .obtenerUsuariosPorRol(Rol.barbero);
+});

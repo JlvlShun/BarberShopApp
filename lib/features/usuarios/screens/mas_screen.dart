@@ -22,29 +22,7 @@ class MasScreen extends ConsumerWidget {
     final cajaRepo = ref.watch(cajaRepositoryProvider);
 
     return Scaffold(
-      appBar: CustomAppBar(
-        titulo: 'Caja',
-        subtitulo: usuarioAsync.value == null
-            ? 'Cargando usuario'
-            : '${usuarioAsync.value!.nombre} - ejemplo',
-        acciones: [Placeholder()],
-      ),
-      bottomNavigationBar: usuarioAsync.when(
-        data: (usuario) {
-          if (usuario == null) return const SizedBox.shrink();
-          return CustomBottomNav(
-            rol: usuario.roles.first,
-            selectedIndex: 0,
-            onDestinationSelected: (index) async {
-              if (index == 2) {
-                await ref.read(authRepositoryProvider).cerrarSesion();
-              }
-            },
-          );
-        },
-        loading: () => const SizedBox.shrink(),
-        error: (_, _) => const SizedBox.shrink(),
-      ),
+      
       body: usuarioAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(child: Text('Error: $error')),

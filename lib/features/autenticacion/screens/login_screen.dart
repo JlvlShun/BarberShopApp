@@ -1,12 +1,12 @@
 import 'package:barbershop_app/core/theme/colors.dart';
 import 'package:barbershop_app/core/theme/styles.dart';
-
-import 'package:material_ui/material_ui.dart';
 import 'package:barbershop_app/features/autenticacion/providers/auth_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
+import 'restablecer_contrasena_screen.dart';
 
-
+/// Permite que el personal acceda a la aplicación con su cuenta.
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -18,7 +18,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _correoController = TextEditingController();
   final _contrasenaController = TextEditingController();
 
-  bool _ocultarContrasena = true;
+  bool _ocultar = true;
   bool _cargando = false;
   String? _error;
 
@@ -29,9 +29,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     super.dispose();
   }
 
-  Future<void> _iniciarSesion() async {
+  Future<void> _entrar() async {
     final correo = _correoController.text.trim();
     final contrasena = _contrasenaController.text;
+
     if (correo.isEmpty || contrasena.isEmpty) {
       setState(() => _error = 'Ingresa tu correo y contraseña.');
       return;
@@ -43,19 +44,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
 
     try {
-      await ref
-          .read(authRepositoryProvider)
-          .iniciarSesion(correo, contrasena);
-      // No hace falta Navigator.push: barbershop_app.dart detecta la sesión solo
+      await ref.read(authRepositoryProvider).iniciarSesion(correo, contrasena);
     } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = e.toString().replaceFirst('Exception: ', '');
-      });
-    } finally {
       if (mounted) {
-        setState(() => _cargando = false);
+        setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
       }
+    } finally {
+      if (mounted) setState(() => _cargando = false);
     }
   }
 
@@ -88,7 +83,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 width: 1.2,
                               ),
                             ),
-                            // MAS ADELANTE CAMBIAR POR EL LOGO DE LA EMPRESA (SVG O PNG) 
                             child: const Text(
                               'B',
                               style: TextStyle(
@@ -101,14 +95,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           ),
                         ),
                         const SizedBox(height: 14),
-
-                        // Título "THE BOSS BARBERS"
                         const Text(
                           'THE BOSS BARBERS',
                           textAlign: TextAlign.center,
                           style: AppStyles.marca,
                         ),
-                        //ESTO SE PODRIA ELIMINAR NO LO VEO NECESARIO
                         const SizedBox(height: 6),
                         const Text(
                           'Aplicación interna · solo trabajadores',
@@ -120,8 +111,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                         const SizedBox(height: 32),
 
-                        // Correo
-                        const Text('Correo electrónico', style: AppStyles.etiqueta),
+                        const Text(
+                          'Correo electrónico',
+                          style: AppStyles.etiqueta,
+                        ),
                         const SizedBox(height: 6),
                         TextField(
                           controller: _correoController,
@@ -136,12 +129,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                         const SizedBox(height: 16),
 
-                        // Contraseña
                         const Text('Contraseña', style: AppStyles.etiqueta),
                         const SizedBox(height: 6),
                         TextField(
                           controller: _contrasenaController,
-                          obscureText: _ocultarContrasena,
+                          obscureText: _ocultar,
                           style: const TextStyle(
                             fontSize: 15,
                             color: AppColors.textoPrincipal,
@@ -149,13 +141,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           decoration: InputDecoration(
                             hintText: '••••••••',
                             suffixIcon: IconButton(
-                              onPressed: () {
-                                setState(() {
-                                  _ocultarContrasena = !_ocultarContrasena;
-                                });
-                              },
+                              onPressed: () =>
+                                  setState(() => _ocultar = !_ocultar),
                               icon: Icon(
-                                _ocultarContrasena
+                                _ocultar
                                     ? Icons.visibility_outlined
                                     : Icons.visibility_off_outlined,
                                 color: AppColors.textoApagado,
@@ -166,7 +155,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                         const SizedBox(height: 16),
 
-                        // Aviso de error 
                         if (_error != null) ...[
                           Container(
                             padding: const EdgeInsets.symmetric(
@@ -197,18 +185,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           const SizedBox(height: 16),
                         ],
 
-                        // Botón Entrar
                         SizedBox(
                           height: 52,
                           child: ElevatedButton(
-                            onPressed: _cargando ? null : _iniciarSesion,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.botonPrincipal,
-                              foregroundColor: AppColors.textoBotonPrincipal,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
+                            onPressed: _cargando ? null : _entrar,
                             child: _cargando
                                 ? const SizedBox(
                                     width: 22,
@@ -218,18 +198,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                       color: AppColors.textoBotonPrincipal,
                                     ),
                                   )
-                                : const Text(
-                                    'Entrar',
-                                    style: TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
+                                : const Text('Entrar'),
                           ),
                         ),
                         const SizedBox(height: 14),
 
-                         // Olvidaste contraseña
                         Center(
                           child: TextButton(
                             onPressed: () {
@@ -237,7 +210,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 context,
                                 MaterialPageRoute(
                                   builder: (_) =>
-                                      const Placeholder(),
+                                      const RestablecerContrasenaScreen(),
                                 ),
                               );
                             },
@@ -253,7 +226,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                         const SizedBox(height: 14),
 
-                        // Caja informativa con ícono de reloj a la izquierda
                         Container(
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
@@ -272,7 +244,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               SizedBox(width: 10),
                               Expanded(
                                 child: Text(
-                                  'La sesión queda abierta en tu teléfono hasta que la cierres desde tu perfil.',
+                                  'Solo tendrás que escribirlos esta vez: la sesión queda abierta en tu teléfono hasta que la cierres desde tu perfil.',
                                   style: TextStyle(
                                     fontSize: 12.5,
                                     height: 1.45,
@@ -287,7 +259,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         const Spacer(),
                         const SizedBox(height: 24),
 
-                        // Pie de pantalla 
                         const Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [

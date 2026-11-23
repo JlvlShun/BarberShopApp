@@ -14,7 +14,7 @@ class TransaccionRepository {
   CollectionReference<Map<String, dynamic>> get _cajas =>
       _baseDatos.collection('cajas');
   CollectionReference<Map<String, dynamic>> get _ordenes =>
-      _baseDatos.collection('cajas');
+      _baseDatos.collection('ordenes');
 
   Future<Transaccion> registrarCobro({
     required String idOrden,
@@ -78,6 +78,7 @@ class TransaccionRepository {
       _cajas.doc(idCaja),
       Caja.incrementosPara(transaccion),
       SetOptions(merge: true),
+      
     );
     await batch.commit();
     return transaccion;
@@ -152,7 +153,8 @@ class TransaccionRepository {
         .map(_aLista);
   }
 
-
+  Stream<List<Transaccion>> observarPorMes(int anio, int mes) =>
+      observarPorCaja(Caja.idPara(DateTime(anio, mes)));
 
   Stream<List<Transaccion>> observarPorUsuario(
     String idUsuario, {
@@ -173,5 +175,17 @@ class TransaccionRepository {
     query = query.orderBy('fecha', descending: true);
     if (limite != null) query = query.limit(limite);
     return query.snapshots().map(_aLista);
+  }
+  
+  Stream<List<Transaccion>> observarPorRango(
+    DateTime inicio,
+    DateTime fin,
+  )
+  {
+    return _transacciones.where('fecha', isGreaterThanOrEqualTo: Timestamp.fromDate(inicio))
+    .where('fecha', isLessThan: Timestamp.fromDate(fin))
+    .orderBy('fecha', descending: true)
+    .snapshots()
+    .map(_aLista);
   }
 }

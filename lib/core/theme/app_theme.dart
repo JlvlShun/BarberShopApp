@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'colors.dart';
 import 'styles.dart';
 
-
+/// Define la apariencia oscura compartida por toda la aplicación.
 class AppTheme {
   AppTheme._();
 
@@ -144,6 +144,51 @@ class AppTheme {
         backgroundColor: AppColors.campoTexto,
         contentTextStyle: const TextStyle(color: AppColors.textoPrincipal),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+
+      chipTheme: ChipThemeData(
+        backgroundColor: AppColors.tarjeta,
+        selectedColor: AppColors.rellenoSeleccionado,
+        showCheckmark: false,
+        shape: const StadiumBorder(),
+        side: WidgetStateBorderSide.resolveWith((estados) {
+          final activo = estados.contains(WidgetState.selected);
+          return BorderSide(
+            color: activo ? AppColors.acento : AppColors.bordeTarjeta,
+          );
+        }),
+        labelStyle: WidgetStateTextStyle.resolveWith((estados) {
+          final activo = estados.contains(WidgetState.selected);
+          return TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: activo ? AppColors.textoPrincipal : AppColors.textoEtiqueta,
+          );
+        }),
+      ),
+
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+          side: const WidgetStatePropertyAll(
+            BorderSide(color: AppColors.bordeTarjeta),
+          ),
+          backgroundColor: WidgetStateProperty.resolveWith((estados) {
+            return estados.contains(WidgetState.selected)
+                ? AppColors.rellenoSeleccionado
+                : AppColors.tarjeta;
+          }),
+          foregroundColor: WidgetStateProperty.resolveWith((estados) {
+            return estados.contains(WidgetState.selected)
+                ? AppColors.textoPrincipal
+                : AppColors.textoApagado;
+          }),
+          textStyle: const WidgetStatePropertyAll(
+            TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          ),
+        ),
       ),
     );
   }

@@ -19,3 +19,19 @@ final transaccionPorUsuarioProvider = StreamProvider.autoDispose
           .watch(transaccionRepositoryProvider)
           .observarPorUsuario(idUsuario),
     );
+
+final transaccionPorMesProvider = StreamProvider.autoDispose
+    .family<List<Transaccion>, ({int anio, int mes})>(
+      (ref, filtros) => ref
+          .watch(transaccionRepositoryProvider)
+          .observarPorMes(filtros.anio, filtros.mes),
+    );
+
+final transaccionesPorFechaProvider = StreamProvider.autoDispose
+.family<List<Transaccion>, (DateTime, DateTime)>(
+  (ref, fechas) {
+    return ref
+    .watch(transaccionRepositoryProvider)
+    .observarPorRango(fechas.$1, fechas.$2);
+  }
+);
