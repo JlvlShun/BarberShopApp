@@ -1,6 +1,6 @@
 import 'package:barbershop_app/core/providers/firebase_providers.dart';
 import 'package:barbershop_app/features/caja/models/caja.dart';
-import 'package:barbershop_app/features/caja/repositories/caja_repository.dart';
+import 'package:barbershop_app/features/caja/repositories/caja_respository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final cajaRepositoryProvider = Provider(

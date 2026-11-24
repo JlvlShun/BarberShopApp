@@ -1,4 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+// o, más ligero:
+import 'package:flutter/widgets.dart';
 
 class AuthRepository {
   final FirebaseAuth _auth;

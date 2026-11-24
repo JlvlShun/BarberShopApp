@@ -29,6 +29,9 @@ String formatearHora(DateTime fecha) =>
 String formatearDia(DateTime fecha) =>
     '${_dias[fecha.weekday - 1]} ${fecha.day} ${_meses[fecha.month - 1]}';
 
+String formatearFechaCorta(DateTime fecha) =>
+    '${fecha.day} ${_meses[fecha.month - 1]}';
+
 String formatearMonto(int monto) {
   final conPuntos = monto.toString().replaceAllMapped(
     RegExp(r'(\d)(?=(\d{3})+$)'),
