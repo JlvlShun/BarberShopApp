@@ -38,9 +38,9 @@ class _CustomBottomNavState extends State<CustomBottomNav> {
     );
 
     final agendaCajero = _NavItem(
-      icon: Icons.more_horiz,
+      icon: Icons.list,
       selectedIcon: Icons.more,
-      label: 'Más',
+      label: 'Agenda',
       pantalla: () => const AgendaCajeroScreen(),
     );
 

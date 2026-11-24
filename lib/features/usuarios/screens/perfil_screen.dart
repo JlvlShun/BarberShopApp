@@ -1,4 +1,5 @@
 import 'package:barbershop_app/core/theme/styles.dart';
+import 'package:barbershop_app/features/autenticacion/screens/restablecer_contrasena_screen.dart';
 
 import 'package:barbershop_app/features/usuarios/models/usuario.dart';
 import 'package:material_ui/material_ui.dart';
@@ -61,7 +62,14 @@ class _PerfilScreenState extends ConsumerState<PerfilScreen> {
               style: AppStyles.cuerpo,
             ),
             const SizedBox(height: 32),
-            ElevatedButton(onPressed: Placeholder.new, child: Text("Cambiar Contraseña")) //Cambiar Contraseña de seba
+            ElevatedButton(onPressed: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        RestablecerContrasenaScreen(),
+                                  ),
+                                );
+                              }, child: Text("Cambiar Contraseña")) //Cambiar Contraseña de seba
           ],
         ),
       ),

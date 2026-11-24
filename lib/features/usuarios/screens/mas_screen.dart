@@ -5,9 +5,11 @@ import 'package:barbershop_app/features/caja/models/caja.dart';
 import 'package:barbershop_app/features/caja/providers/caja_providers.dart';
 import 'package:barbershop_app/features/usuarios/models/usuario.dart';
 import 'package:barbershop_app/features/usuarios/providers/usuario_providers.dart';
+import 'package:barbershop_app/features/usuarios/screens/cajas_para_doc.dart';
 import 'package:barbershop_app/features/usuarios/screens/perfil_admin_screen.dart';
 import 'package:barbershop_app/features/usuarios/screens/perfil_screen.dart';
 import 'package:barbershop_app/features/usuarios/widgets/card_mas.dart';
+import 'package:barbershop_app/features/usuarios/screens/cajas_para_doc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -101,7 +103,13 @@ class MasScreen extends ConsumerWidget {
               CardMas(
                 icono: Icons.save_alt,
                 titulo: "Exportar Documento del contador",
-                accion: Placeholder.new, 
+                accion: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => CajasDocScreen(),
+                    ),
+                  );
+                },
               ),
               SizedBox(height: 8),
               const Text('Trabajadores', style: AppStyles.subtitulo),
