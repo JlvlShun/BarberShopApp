@@ -39,3 +39,7 @@ final barberosProvider = FutureProvider<List<Usuario>>((ref) {
       .watch(usuarioRepositoryProvider)
       .obtenerUsuariosPorRol(Rol.barbero);
 });
+
+final usuarioPorIdProvider = StreamProvider.family<Usuario?, String>((ref, uid) {
+  return ref.watch(usuarioRepositoryProvider).obtenerUsuarioActual(uid);
+});

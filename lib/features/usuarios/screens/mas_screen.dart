@@ -1,4 +1,5 @@
 import 'package:barbershop_app/core/theme/styles.dart';
+import 'package:barbershop_app/core/theme/colors.dart';
 import 'package:barbershop_app/core/widgets/custom_bottom_nav.dart';
 import 'package:barbershop_app/features/autenticacion/providers/auth_providers.dart';
 import 'package:barbershop_app/features/caja/models/caja.dart';
@@ -9,15 +10,83 @@ import 'package:barbershop_app/features/usuarios/screens/cajas_para_doc.dart';
 import 'package:barbershop_app/features/usuarios/screens/perfil_admin_screen.dart';
 import 'package:barbershop_app/features/usuarios/screens/perfil_screen.dart';
 import 'package:barbershop_app/features/usuarios/widgets/card_mas.dart';
-import 'package:barbershop_app/features/usuarios/screens/cajas_para_doc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class MasScreen extends ConsumerWidget {
+class MasScreen extends ConsumerStatefulWidget {
   const MasScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MasScreen> createState() => _MasScreenState();
+}
+
+class _MasScreenState extends ConsumerState<MasScreen> {
+  final TextEditingController _correoController = TextEditingController();
+  final TextEditingController _contrasenaController = TextEditingController();
+
+  @override
+  void dispose() {
+    _correoController.dispose();
+    _contrasenaController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _cambiarCorreo() async {
+    final mensajes = ScaffoldMessenger.of(context);
+    final nuevoCorreo = _correoController.text.trim();
+
+    if (nuevoCorreo.isEmpty) {
+      mensajes.showSnackBar(
+        const SnackBar(content: Text('Escribe el nuevo correo')),
+      );
+      return;
+    }
+
+    try {
+      await ref.read(authRepositoryProvider).cambiarCorreo(nuevoCorreo);
+      _correoController.clear();
+      mensajes.showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Te enviamos un enlace de verificación al nuevo correo',
+          ),
+        ),
+      );
+    } catch (e) {
+      mensajes.showSnackBar(
+        SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+      );
+    }
+  }
+
+  Future<void> _cambiarContrasena() async {
+    final mensajes = ScaffoldMessenger.of(context);
+    final nuevaContrasena = _contrasenaController.text;
+
+    if (nuevaContrasena.isEmpty) {
+      mensajes.showSnackBar(
+        const SnackBar(content: Text('Escribe la nueva contraseña')),
+      );
+      return;
+    }
+
+    try {
+      await ref
+          .read(authRepositoryProvider)
+          .cambiarContrasenia(nuevaContrasena);
+      _contrasenaController.clear();
+      mensajes.showSnackBar(
+        const SnackBar(content: Text('Contraseña actualizada')),
+      );
+    } catch (e) {
+      mensajes.showSnackBar(
+        SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final usuarioEnSesion = ref.watch(usuarioActualProvider).value;
     final usuarioAsync = ref.watch(usuarioActualProvider);
     final usuarioRepo = ref.watch(usuarioRepositoryProvider);
@@ -40,19 +109,95 @@ class MasScreen extends ConsumerWidget {
               children: [
                 const Text('Gestión', style: AppStyles.subtitulo),
                 const SizedBox(height: 16),
-                CardMas(
-                  icono: Icons.person,
-                  titulo: 'Perfil',
-                  accion: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => PerfilScreen(usuario: usuario),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(usuario.nombre, style: AppStyles.tituloPantalla),
+                    const SizedBox(height: 4),
+                    Text(usuario.correo, style: AppStyles.subtitulo),
+                    const SizedBox(height: 16),
+                    Text.rich(
+                      TextSpan(
+                        style: AppStyles.etiqueta,
+                        children: [
+                          const TextSpan(text: 'ROLES:   '),
+                          TextSpan(
+                            text:
+                                '${usuario.roles.map((r) => r.name).join(', ')}',
+                            style: AppStyles.monto.copyWith(
+                              color: AppColors.acentoClaro,
+                            ),
+                          ),
+                        ],
                       ),
-                    );
-                  },
+                    ),
+
+                    Text.rich(
+                      TextSpan(
+                        style: AppStyles.etiqueta,
+                        children: [
+                          const TextSpan(text: 'ESTADO:   '),
+                          TextSpan(
+                            text: usuario.estaActivo ? 'Activo' : 'Inactivo',
+                            style: AppStyles.textoTarjeta.copyWith(
+                              color: usuario.estaActivo
+                                  ? AppColors.textoCompletada
+                                  : AppColors.textoCancelada,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    Text.rich(
+                      TextSpan(
+                        style: AppStyles.etiqueta,
+                        children: [
+                          const TextSpan(text: 'COMISIÓN ACTUAL:   '),
+                          TextSpan(
+                            text: '${usuario.porcentajeComision}%',
+                            style: AppStyles.monto.copyWith(
+                              color: AppColors.acentoClaro,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    TextField(
+                      controller: _correoController,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: const InputDecoration(
+                        labelText: 'Nuevo correo',
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    CardMas(
+                      icono: Icons.mail,
+                      titulo: 'Editar Correo',
+                      peligro: false,
+                      accion: _cambiarCorreo,
+                    ),
+                    const SizedBox(height: 24),
+
+                    TextField(
+                      controller: _contrasenaController,
+                      obscureText: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Nueva contraseña',
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    CardMas(
+                      icono: Icons.lock,
+                      titulo: 'Restablecer Contraseña',
+                      peligro: false,
+                      accion: _cambiarContrasena,
+                    ),
+                  ],
                 ),
 
-                const SizedBox(height: 8),
+                const SizedBox(height: 24),
                 CardMas(
                   icono: Icons.logout,
                   titulo: 'Cerrar sesión',
@@ -67,7 +212,6 @@ class MasScreen extends ConsumerWidget {
             padding: AppStyles.paddingPantalla,
             children: [
               SizedBox(height: 16),
-              const Text('Gestión', style: AppStyles.subtitulo),
               SizedBox(height: 8),
               FutureBuilder<Caja>(
                 future: cajaRepo.obtenerCajaActual(),
@@ -104,11 +248,9 @@ class MasScreen extends ConsumerWidget {
                 icono: Icons.save_alt,
                 titulo: "Exportar Documento del contador",
                 accion: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => CajasDocScreen(),
-                    ),
-                  );
+                  Navigator.of(
+                    context,
+                  ).push(MaterialPageRoute(builder: (_) => CajasDocScreen()));
                 },
               ),
               SizedBox(height: 8),

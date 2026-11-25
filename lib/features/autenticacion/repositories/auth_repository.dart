@@ -1,7 +1,4 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
-// o, más ligero:
-import 'package:flutter/widgets.dart';
 
 class AuthRepository {
   final FirebaseAuth _auth;
@@ -23,6 +20,28 @@ class AuthRepository {
   Future<void> cerrarSesion() async {
     await _auth.signOut();
   }
+
+  Future<void> cambiarContrasenia(String nuevaContrasenia) async {
+  try {
+    User? usuario = _auth.currentUser;
+    if (usuario != null) {
+      await usuario.updatePassword(nuevaContrasenia);
+    }
+  } on FirebaseAuthException catch (e) {
+    throw Exception(e.message);
+  }
+}
+
+Future<void> cambiarCorreo(String nuevoCorreo) async {
+  try {
+    User? usuario = _auth.currentUser;
+    if (usuario != null) {
+      await usuario.verifyBeforeUpdateEmail(nuevoCorreo);
+    }
+  } on FirebaseAuthException catch (e) {
+    throw Exception(e.message);
+  }
+}
 
   String _traducirErrorDeAutenticacion(String code) {
     switch (code) {
