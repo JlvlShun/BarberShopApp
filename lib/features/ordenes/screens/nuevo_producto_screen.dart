@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:barbershop_app/features/catalogo/providers/catalogo_providers.dart';
 import 'package:barbershop_app/features/ordenes/widgets/productos_seleccionados_card.dart';
 import 'package:barbershop_app/features/ordenes/providers/orden_providers.dart';
+import 'package:barbershop_app/core/theme/styles.dart';
 
 class NuevoProductoScreen extends ConsumerStatefulWidget {
   const NuevoProductoScreen({super.key});
@@ -21,11 +22,11 @@ class _NuevoProductoScreen extends ConsumerState<NuevoProductoScreen> {
     final productosAsync = ref.watch(productosActivosProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Nueva orden')),
+      appBar: AppBar(title: const Text('Venta directa')),
 
       body: Column(
         children: [
-          Expanded(
+          Flexible(
             child: productosAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (error, stack) => Center(child: Text('Error: $error')),
@@ -36,27 +37,35 @@ class _NuevoProductoScreen extends ConsumerState<NuevoProductoScreen> {
                   );
                 }
 
-                return ListView.builder(
+                return Padding(
                   padding: const EdgeInsets.all(20),
-                  itemCount: productos.length,
-                  itemBuilder: (context, index) {
-                    final producto = productos[index];
+                  child: Card(
+                    child: Padding(
+                      padding: AppStyles.paddingTarjeta,
+                      child: ListView.builder(
+                        shrinkWrap: true,
+                        itemCount: productos.length,
+                        itemBuilder: (context, index) {
+                          final producto = productos[index];
 
-                    return ListTile(
-                      title: Text(producto.nombre),
-                      subtitle: Text(formatearMonto(producto.precio)),
-                      trailing: IconButton(
-                        onPressed: () {
-                          setState(() {
-                            productosSeleccionados.add(
-                              ItemProducto.fromCatalogo(producto),
-                            );
-                          });
+                          return ListTile(
+                            title: Text(producto.nombre),
+                            subtitle: Text(formatearMonto(producto.precio)),
+                            trailing: IconButton(
+                              onPressed: () {
+                                setState(() {
+                                  productosSeleccionados.add(
+                                    ItemProducto.fromCatalogo(producto),
+                                  );
+                                });
+                              },
+                              icon: const Icon(Icons.add),
+                            ),
+                          );
                         },
-                        icon: const Icon(Icons.add),
                       ),
-                    );
-                  },
+                    ),
+                  ),
                 );
               },
             ),

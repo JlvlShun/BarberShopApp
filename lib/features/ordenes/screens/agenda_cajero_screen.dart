@@ -1,6 +1,5 @@
 import 'package:barbershop_app/core/widgets/custom_app_bar.dart';
 import 'package:barbershop_app/core/widgets/custom_bottom_nav.dart';
-import 'package:barbershop_app/features/autenticacion/providers/auth_providers.dart';
 import 'package:barbershop_app/features/ordenes/widgets/orden_card.dart';
 import 'package:barbershop_app/features/usuarios/providers/usuario_providers.dart';
 import 'package:material_ui/material_ui.dart';

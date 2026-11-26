@@ -1,3 +1,4 @@
+import 'package:barbershop_app/features/ordenes/screens/cobrar_orden_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:barbershop_app/core/theme/styles.dart';
 import 'package:barbershop_app/core/utils/time_format.dart';
@@ -29,12 +30,19 @@ class OrdenCard extends ConsumerWidget {
             Text('Total: ${formatearMonto(total)}', style: AppStyles.monto),
 
             SizedBox(height: 8),
-            
+
             Row(
               children: [
                 Expanded(
                   child: ElevatedButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => CobrarOrdenScreen(orden: orden),
+                        ),
+                      );
+                    },
                     child: const Text('Cobrar'),
                   ),
                 ),

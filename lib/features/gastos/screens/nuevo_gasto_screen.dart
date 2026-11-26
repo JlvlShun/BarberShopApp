@@ -1,17 +1,22 @@
+import 'package:barbershop_app/features/transacciones/models/transaccion.dart';
+import 'package:barbershop_app/features/transacciones/providers/transaccion_providers.dart';
+import 'package:barbershop_app/features/usuarios/providers/usuario_providers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class NuevoGastoScreen extends StatefulWidget {
+class NuevoGastoScreen extends ConsumerStatefulWidget {
   const NuevoGastoScreen({super.key});
 
   @override
-  State<NuevoGastoScreen> createState() => _NuevoGastoScreenState();
+  ConsumerState<NuevoGastoScreen> createState() => _NuevoGastoScreenState();
 }
 
-class _NuevoGastoScreenState extends State<NuevoGastoScreen> {
+class _NuevoGastoScreenState extends ConsumerState<NuevoGastoScreen> {
   final conceptoController = TextEditingController();
   final montoController = TextEditingController();
 
-  String metodoPago = 'Efectivo';
+  MetodoPago metodoPago = MetodoPago.efectivo;
+  bool procesando = false;
 
   @override
   void dispose() {
@@ -48,15 +53,23 @@ class _NuevoGastoScreenState extends State<NuevoGastoScreen> {
             ),
             const SizedBox(height: 20),
 
-            DropdownButtonFormField<String>(
+            DropdownButtonFormField<MetodoPago>(
               initialValue: metodoPago,
               decoration: const InputDecoration(labelText: 'Metodo de pago'),
-              items: ['Efectivo', 'Debito', 'Transferencia']
-                  .map(
-                    (metodo) =>
-                        DropdownMenuItem(value: metodo, child: Text(metodo)),
-                  )
-                  .toList(),
+              items: const [
+                DropdownMenuItem(
+                  value: MetodoPago.efectivo,
+                  child: Text('Efectivo'),
+                ),
+                DropdownMenuItem(
+                  value: MetodoPago.debito,
+                  child: Text('Debito'),
+                ),
+                DropdownMenuItem(
+                  value: MetodoPago.transferencia,
+                  child: Text('Transferencia'),
+                ),
+              ],
               onChanged: (valor) {
                 if (valor != null) {
                   setState(() => metodoPago = valor);
@@ -68,7 +81,64 @@ class _NuevoGastoScreenState extends State<NuevoGastoScreen> {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: () {},
+                onPressed: procesando
+                    ? null
+                    : () async {
+                        final usuario = ref.read(usuarioActualProvider).value;
+                        final concepto = conceptoController.text.trim();
+                        final monto = int.tryParse(montoController.text.trim());
+
+                        if (usuario == null ||
+                            concepto.isEmpty ||
+                            monto == null ||
+                            monto <= 0) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Ingresa un concepto y monto valido',
+                              ),
+                            ),
+                          );
+                          return;
+                        }
+                        setState(() => procesando = true);
+
+                        try {
+                          await ref
+                              .read(transaccionRepositoryProvider)
+                              .registrarEgreso(
+                                idUsuario: usuario.id,
+                                metodoPago: metodoPago,
+                                monto: monto,
+                                concepto: concepto,
+                              );
+
+                          if (!mounted) return;
+
+                          Navigator.pop(context);
+
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('Gasto registrado correctamente'),
+                            ),
+                          );
+                        } catch (error) {
+
+                          if (!mounted) return;
+
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                'Error al registrar el gasto: $error',
+                              ),
+                            ),
+                          );
+                        } finally {
+                          if (mounted) {
+                            setState(() => procesando = false);
+                          }
+                        }
+                      },
                 child: const Text('Registrar gasto'),
               ),
             ),

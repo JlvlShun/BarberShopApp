@@ -1,3 +1,4 @@
+import 'package:barbershop_app/features/caja/screens/caja_screen.dart';
 import 'package:barbershop_app/features/citas/screen/agenda_screen.dart';
 import 'package:barbershop_app/features/gastos/screens/gastos_screen.dart';
 import 'package:barbershop_app/features/ordenes/screens/agenda_cajero_screen.dart';
@@ -44,8 +45,14 @@ class _CustomBottomNavState extends State<CustomBottomNav> {
       pantalla: () => const AgendaCajeroScreen(),
     );
 
-    if (usuario.esAdmin) return [agenda, gastos, mas]; 
-    if (usuario.atiendeCitas) return [agenda, mas]; 
+    final caja = _NavItem(
+      icon: Icons.account_balance_wallet_outlined, 
+      selectedIcon: Icons.account_balance_wallet, 
+      label: 'Caja', 
+      pantalla: () => const CajaScreen());
+
+    if (usuario.esAdmin) return [agenda, caja, gastos, mas]; 
+    if (usuario.atiendeCitas) return [agenda, caja, mas]; 
     if (usuario.puedeCobrar) return [agendaCajero, mas]; 
     return []; 
   }

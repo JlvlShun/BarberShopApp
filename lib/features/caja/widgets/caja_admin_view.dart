@@ -68,21 +68,20 @@ class CajaAdminView extends ConsumerWidget {
         }
       }
 
-      if (t.metodoPago == MetodoPago.efectivo) {
-        efectivo += t.monto;
-      } else if (t.metodoPago == MetodoPago.transferencia) {
-        transferencia += t.monto;
-      } else {
-        debito += t.monto;
+      if (t.tipoTransaccion == TipoTransaccion.ingreso) {
+        if (t.metodoPago == MetodoPago.efectivo) {
+          efectivo += t.monto;
+        } else if (t.metodoPago == MetodoPago.transferencia) {
+          transferencia += t.monto;
+        } else {
+          debito += t.monto;
+        }
       }
     }
 
     if (caja != null) {
       ingresos = caja!.totalIngresos;
       gastos = caja!.totalEgresos;
-      efectivo = caja!.totalEfectivo;
-      transferencia = caja!.totalTransferencia;
-      debito = caja!.totalDebito;
     }
 
     return Column(

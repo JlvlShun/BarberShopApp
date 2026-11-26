@@ -29,6 +29,10 @@ class TransaccionRepository {
       }
       final orden = Orden.fromMap(ordenSnap.data()!, ordenSnap.id);
 
+      if (orden.estado != EstadoOrden.pendiente) {
+        throw const DomainException('La orden ya fue procesada');
+      }
+
       final fecha = DateTime.now();
       final idCaja = Caja.idPara(fecha);
       final transRef = _transacciones.doc();
@@ -74,6 +78,9 @@ class TransaccionRepository {
     );
 
     final batch = _baseDatos.batch();
+
+    batch.set(transRef, transaccion.toMap());
+    
     batch.set(
       _cajas.doc(idCaja),
       Caja.incrementosPara(transaccion),

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:barbershop_app/core/widgets/custom_app_bar.dart';
 import 'package:barbershop_app/core/widgets/custom_bottom_nav.dart';
@@ -6,7 +6,6 @@ import 'package:barbershop_app/features/caja/functions/caja_fechas.dart';
 import 'package:barbershop_app/features/caja/providers/caja_filtro_providers.dart';
 import 'package:barbershop_app/features/caja/providers/caja_providers.dart';
 import 'package:barbershop_app/features/usuarios/providers/usuario_providers.dart';
-import 'package:barbershop_app/features/autenticacion/providers/auth_providers.dart';
 import 'package:barbershop_app/features/transacciones/providers/transaccion_providers.dart';
 import 'package:barbershop_app/features/caja/widgets/caja_fecha_navegacion.dart';
 import 'package:barbershop_app/features/caja/widgets/caja_admin_view.dart';
@@ -14,7 +13,6 @@ import 'package:barbershop_app/features/caja/widgets/caja_barbero_view.dart';
 import 'package:barbershop_app/features/caja/models/caja.dart';
 import 'package:barbershop_app/features/ordenes/models/orden.dart';
 import 'package:barbershop_app/features/ordenes/providers/orden_providers.dart';
-import 'package:barbershop_app/features/gastos/screens/gastos_screen.dart';
 
 class CajaScreen extends ConsumerWidget {
   const CajaScreen({super.key});

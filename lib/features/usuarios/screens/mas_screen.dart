@@ -4,6 +4,7 @@ import 'package:barbershop_app/core/widgets/custom_bottom_nav.dart';
 import 'package:barbershop_app/features/autenticacion/providers/auth_providers.dart';
 import 'package:barbershop_app/features/caja/models/caja.dart';
 import 'package:barbershop_app/features/caja/providers/caja_providers.dart';
+import 'package:barbershop_app/features/gastos/screens/gastos_screen.dart';
 import 'package:barbershop_app/features/usuarios/models/usuario.dart';
 import 'package:barbershop_app/features/usuarios/providers/usuario_providers.dart';
 import 'package:barbershop_app/features/usuarios/screens/cajas_para_doc.dart';
@@ -237,7 +238,11 @@ class _MasScreenState extends ConsumerState<MasScreen> {
                       CardMas(
                         icono: Icons.receipt,
                         titulo: "Gastos del Mes",
-                        subtitulo: caja.totalEgresos.toString(),
+                        subtitulo: '\$${caja.totalEgresos.toString()}',
+                        accion: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const GastosScreen())),
                       ),
                     ],
                   );

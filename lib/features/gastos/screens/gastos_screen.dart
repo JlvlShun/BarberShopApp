@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:barbershop_app/core/widgets/custom_app_bar.dart';
 import 'package:barbershop_app/core/widgets/custom_bottom_nav.dart';
 import 'package:barbershop_app/features/usuarios/providers/usuario_providers.dart';
-import 'package:barbershop_app/features/autenticacion/providers/auth_providers.dart';
 import 'package:barbershop_app/features/caja/widgets/caja_resumen_card.dart';
 import 'package:barbershop_app/features/caja/widgets/caja_fecha_navegacion.dart';
 import 'package:barbershop_app/features/caja/functions/caja_fechas.dart';
@@ -34,17 +33,13 @@ class GastosScreen extends ConsumerWidget {
     return Scaffold(
       appBar: const CustomAppBar(titulo: 'Gastos del local'),
 
-      bottomNavigationBar: CustomBottomNav(
-              usuario: usuario,
-            ),
+      bottomNavigationBar: CustomBottomNav(usuario: usuario),
 
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (context) => const NuevoGastoScreen()
-            )
+            MaterialPageRoute(builder: (context) => const NuevoGastoScreen()),
           );
         },
         child: const Icon(Icons.add),
@@ -112,7 +107,10 @@ class GastosBodyWidget extends ConsumerWidget {
                     const Text('No hay gastos registrados en este mes'),
 
                   ...gastos.map(
-                    (gastos) => GastosItemWidget(transaccion: gastos),
+                    (gastos) => Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: GastosItemWidget(transaccion: gastos),
+                    ),
                   ),
                 ],
               );
