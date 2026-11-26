@@ -23,10 +23,41 @@ class AgendaScreen extends ConsumerStatefulWidget {
 }
 
 class _AgendaScreenState extends ConsumerState<AgendaScreen> {
+  final GlobalKey _fabKey = GlobalKey();
+  bool _menuAbierto = false;
   bool _esMensual = false;
   DateTime _fecha = DateTime.now();
   DateTime? _diaElegido;
   String? _idBarberoFiltro;
+
+  Future<void> _abrirAccionRapida() async {
+    double margenInferior = 96;
+    double margenDerecho = 16;
+
+    final box = _fabKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box != null) {
+      final posicion = box.localToGlobal(Offset.zero);
+      final tamanoPantalla = MediaQuery.sizeOf(context);
+      margenInferior = tamanoPantalla.height - (posicion.dy + box.size.height);
+      margenDerecho = tamanoPantalla.width - (posicion.dx + box.size.width);
+    }
+
+    setState(() => _menuAbierto = true);
+
+    await showDialog(
+      context: context,
+      useSafeArea: false,
+      barrierColor: Colors.transparent,
+      builder: (_) => AccionRapidaSheet(
+        margenInferior: margenInferior,
+        margenDerecho: margenDerecho,
+      ),
+    );
+
+    if (mounted) {
+      setState(() => _menuAbierto = false);
+    }
+  }
 
   bool _esMismoDia(DateTime a, DateTime b) {
     return a.year == b.year && a.month == b.month && a.day == b.day;
@@ -76,16 +107,16 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
     return Scaffold(
       floatingActionButton: esCajero
           ? null
-          : FloatingActionButton(
-              onPressed: () {
-                showDialog(
-                  context: context,
-                  useSafeArea: false,
-                  barrierColor: Colors.transparent,
-                  builder: (_) => const AccionRapidaSheet(),
-                );
-              },
-              child: const Icon(Icons.add, size: 28),
+          : Visibility(
+              visible: !_menuAbierto,
+              maintainSize: true,
+              maintainAnimation: true,
+              maintainState: true,
+              child: FloatingActionButton(
+                key: _fabKey,
+                onPressed: _abrirAccionRapida,
+                child: const Icon(Icons.add, size: 28),
+              ),
             ),
 
       bottomNavigationBar: CustomBottomNav(
