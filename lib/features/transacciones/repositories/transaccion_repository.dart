@@ -20,6 +20,7 @@ class TransaccionRepository {
     required String idOrden,
     required String idUsuario,
     required MetodoPago metodoPago,
+    List<ItemProducto> productosAgregados = const [],
   }) {
     return _baseDatos.runTransaction((trans) async {
       final ordenRef = _ordenes.doc(idOrden);
@@ -33,20 +34,32 @@ class TransaccionRepository {
         throw const DomainException('La orden ya fue procesada');
       }
 
+      final productosFinales = [...orden.productos, ...productosAgregados];
+
+      final datosActualizados = {
+        ...ordenSnap.data()!,
+        'productos': productosFinales.map((p) => p.toMap()).toList(),
+      };
+
+      final ordenActualizada = Orden.fromMap(datosActualizados, orden.id);
+
       final fecha = DateTime.now();
       final idCaja = Caja.idPara(fecha);
       final transRef = _transacciones.doc();
 
       final transaccion = Transaccion.cobroDeOrden(
         id: transRef.id,
-        orden: orden,
+        orden: ordenActualizada,
         idCaja: idCaja,
         idUsuario: idUsuario,
         metodoPago: metodoPago,
         fecha: fecha,
       );
 
-      trans.update(ordenRef, {'estado': EstadoOrden.pagada.name});
+      trans.update(ordenRef, {
+        'estado': EstadoOrden.pagada.name,
+        'productos': datosActualizados['productos'],
+      });
       trans.set(transRef, transaccion.toMap());
       trans.set(
         _cajas.doc(idCaja),
@@ -80,12 +93,11 @@ class TransaccionRepository {
     final batch = _baseDatos.batch();
 
     batch.set(transRef, transaccion.toMap());
-    
+
     batch.set(
       _cajas.doc(idCaja),
       Caja.incrementosPara(transaccion),
       SetOptions(merge: true),
-      
     );
     await batch.commit();
     return transaccion;
@@ -183,16 +195,13 @@ class TransaccionRepository {
     if (limite != null) query = query.limit(limite);
     return query.snapshots().map(_aLista);
   }
-  
-  Stream<List<Transaccion>> observarPorRango(
-    DateTime inicio,
-    DateTime fin,
-  )
-  {
-    return _transacciones.where('fecha', isGreaterThanOrEqualTo: Timestamp.fromDate(inicio))
-    .where('fecha', isLessThan: Timestamp.fromDate(fin))
-    .orderBy('fecha', descending: true)
-    .snapshots()
-    .map(_aLista);
+
+  Stream<List<Transaccion>> observarPorRango(DateTime inicio, DateTime fin) {
+    return _transacciones
+        .where('fecha', isGreaterThanOrEqualTo: Timestamp.fromDate(inicio))
+        .where('fecha', isLessThan: Timestamp.fromDate(fin))
+        .orderBy('fecha', descending: true)
+        .snapshots()
+        .map(_aLista);
   }
 }

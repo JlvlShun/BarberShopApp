@@ -4,7 +4,6 @@ import 'package:barbershop_app/core/theme/styles.dart';
 import 'package:barbershop_app/core/utils/time_format.dart';
 import 'package:barbershop_app/features/ordenes/models/orden.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:barbershop_app/features/ordenes/providers/orden_providers.dart';
 
 class OrdenCard extends ConsumerWidget {
   final Orden orden;
@@ -21,83 +20,44 @@ class OrdenCard extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              orden.nombreCliente ?? 'Venta directa',
-              style: AppStyles.tituloSeccion,
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(
+                orden.nombreCliente ?? 'Venta directa',
+                style: AppStyles.tituloSeccion,
+              ),
+              subtitle: Text(
+                'Total: ${formatearMonto(total)}',
+                style: AppStyles.monto,
+              ),
+              trailing: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    formatearFechaCorta(orden.fecha),
+                    style: AppStyles.detalle,
+                  ),
+                  Text(formatearHora(orden.fecha), style: AppStyles.detalle),
+                ],
+              ),
             ),
-            const SizedBox(height: 8),
-
-            Text('Total: ${formatearMonto(total)}', style: AppStyles.monto),
 
             SizedBox(height: 8),
 
-            Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => CobrarOrdenScreen(orden: orden),
-                        ),
-                      );
-                    },
-                    child: const Text('Cobrar'),
-                  ),
-                ),
-                const SizedBox(width: 12),
-
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () async {
-                      final confirmar = await showDialog<bool>(
-                        context: context,
-                        builder: (context) => AlertDialog(
-                          title: const Text('Anular orden'),
-                          content: const Text(
-                            'Seguro que quieres anular esta orden?',
-                          ),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Navigator.pop(context, false),
-                              child: const Text('Cancelar'),
-                            ),
-
-                            TextButton(
-                              onPressed: () => Navigator.pop(context, true),
-                              child: const Text('Confirmar'),
-                            ),
-                          ],
-                        ),
-                      );
-
-                      if (confirmar != true || !context.mounted) return;
-
-                      try {
-                        await ref
-                            .read(ordenRepositoryProvider)
-                            .anularOrden(orden.id);
-
-                        if (!context.mounted) return;
-
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Orden anulada correctamente'),
-                          ),
-                        );
-                      } catch (error) {
-                        if (!context.mounted) return;
-
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Error al anular: $error')),
-                        );
-                      }
-                    },
-                    child: const Text('Anular'),
-                  ),
-                ),
-              ],
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => CobrarOrdenScreen(orden: orden),
+                    ),
+                  );
+                },
+                child: const Text('Ver orden'),
+              ),
             ),
           ],
         ),
