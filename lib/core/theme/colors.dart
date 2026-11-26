@@ -32,7 +32,11 @@ class AppColors {
   static const Color bordeCampo = Color(0x24E7E8E6);
   static const Color bordeActivo = acento;
 
-  // Colores de las citas según estén completadas, pendientes o canceladas.
+  // Colores de las citas según su estado actual.
+  static const Color realizada = Color(0xFF3987E5);
+  static const Color textoRealizada = Color(0xFF8CC0FF);
+  static const Color fondoRealizada = Color(0x293987E5);
+
   static const Color completada = Color(0xFF0CA30C);
   static const Color textoCompletada = Color(0xFF6FDB6F);
   static const Color fondoCompletada = Color(0x240CA30C);

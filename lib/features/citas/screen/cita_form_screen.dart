@@ -1,7 +1,11 @@
 import 'package:barbershop_app/core/theme/colors.dart';
 import 'package:barbershop_app/core/theme/styles.dart';
+import 'package:barbershop_app/features/catalogo/models/servicio.dart';
+import 'package:barbershop_app/features/catalogo/providers/catalogo_providers.dart';
 import 'package:barbershop_app/features/citas/models/cita.dart';
 import 'package:barbershop_app/features/citas/providers/cita_providers.dart';
+import 'package:barbershop_app/features/ordenes/models/orden.dart';
+import 'package:barbershop_app/features/ordenes/providers/orden_providers.dart';
 import 'package:barbershop_app/features/usuarios/models/usuario.dart';
 import 'package:barbershop_app/features/usuarios/providers/usuario_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -179,6 +183,41 @@ class _CitaFormScreenState extends ConsumerState<CitaFormScreen> {
     }
   }
 
+  Future<void> _marcarCorteRealizado() async {
+    final serviciosElegidos = await showModalBottomSheet<List<ItemServicio>>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => const _SeleccionarServiciosSheet(),
+    );
+
+    if (serviciosElegidos == null || serviciosElegidos.isEmpty || !mounted) {
+      return;
+    }
+
+    setState(() => _guardando = true);
+    try {
+      await ref
+          .read(ordenRepositoryProvider)
+          .completarCita(cita: widget.cita!, servicios: serviciosElegidos);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Corte realizado y enviado a caja para cobro.'),
+          ),
+        );
+        Navigator.pop(context);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error al enviar a caja: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _guardando = false);
+    }
+  }
+
   Future<void> _cancelar() async {
     setState(() => _guardando = true);
     try {
@@ -296,7 +335,17 @@ class _CitaFormScreenState extends ConsumerState<CitaFormScreen> {
                 ),
               ),
               const SizedBox(height: 10),
-              if (_esEdicion)
+              if (_esEdicion) ...[
+                ElevatedButton.icon(
+                  onPressed: _guardando ? null : _marcarCorteRealizado,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.realizada,
+                    foregroundColor: AppColors.textoPrincipal,
+                  ),
+                  icon: const Icon(Icons.content_cut, size: 18),
+                  label: const Text('Corte Realizado'),
+                ),
+                const SizedBox(height: 10),
                 OutlinedButton(
                   onPressed: _guardando ? null : _cancelar,
                   style: OutlinedButton.styleFrom(
@@ -304,19 +353,247 @@ class _CitaFormScreenState extends ConsumerState<CitaFormScreen> {
                     side: const BorderSide(color: AppColors.cancelada),
                   ),
                   child: const Text('Cancelar cita'),
-                )
-              else
+                ),
+              ] else
                 OutlinedButton(
                   onPressed: () => Navigator.pop(context),
                   child: const Text('Descartar'),
                 ),
             ] else
-              const Text(
-                'Esta cita ya no está pendiente y no se puede editar.',
-                style: AppStyles.subtitulo,
-                textAlign: TextAlign.center,
-              ),
+              _mensajeEstadoBloqueado(widget.cita!.estado),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _mensajeEstadoBloqueado(EstadoCita estado) {
+    if (estado == EstadoCita.realizada) {
+      return Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.fondoRealizada,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.realizada),
+        ),
+        child: const Text(
+          'Corte realizado · Enviado a caja para cobro.',
+          style: TextStyle(
+            color: AppColors.textoRealizada,
+            fontWeight: FontWeight.w600,
+          ),
+          textAlign: TextAlign.center,
+        ),
+      );
+    }
+
+    final texto = estado == EstadoCita.completada
+        ? 'Esta cita ya fue cobrada y completada.'
+        : 'Esta cita fue cancelada y no se puede editar.';
+
+    return Text(
+      texto,
+      style: AppStyles.subtitulo,
+      textAlign: TextAlign.center,
+    );
+  }
+}
+
+/// Hoja inferior para elegir los servicios realizados antes de enviar la orden al cajero.
+class _SeleccionarServiciosSheet extends ConsumerStatefulWidget {
+  const _SeleccionarServiciosSheet();
+
+  @override
+  ConsumerState<_SeleccionarServiciosSheet> createState() =>
+      _SeleccionarServiciosSheetState();
+}
+
+class _SeleccionarServiciosSheetState
+    extends ConsumerState<_SeleccionarServiciosSheet> {
+  final Set<String> _idsElegidos = {};
+  final _nombreManualController = TextEditingController(text: 'Corte');
+  final _precioManualController = TextEditingController();
+
+  @override
+  void dispose() {
+    _nombreManualController.dispose();
+    _precioManualController.dispose();
+    super.dispose();
+  }
+
+  String _formatearPrecio(int monto) {
+    final texto = monto.toString();
+    final partes = <String>[];
+    for (int i = texto.length; i > 0; i -= 3) {
+      final inicio = i - 3 < 0 ? 0 : i - 3;
+      partes.insert(0, texto.substring(inicio, i));
+    }
+    return '\$${partes.join('.')}';
+  }
+
+  void _confirmarDesdeCatalogo(List<Servicio> servicios) {
+    final elegidos = <ItemServicio>[];
+    for (final s in servicios) {
+      if (_idsElegidos.contains(s.id)) {
+        elegidos.add(ItemServicio.fromCatalogo(s));
+      }
+    }
+    if (elegidos.isEmpty) return;
+    Navigator.pop(context, elegidos);
+  }
+
+  void _confirmarManual() {
+    final nombre = _nombreManualController.text.trim();
+    final precio = int.tryParse(_precioManualController.text.trim());
+    if (nombre.isEmpty || precio == null || precio <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Ingresa un servicio y un precio válido.'),
+        ),
+      );
+      return;
+    }
+    Navigator.pop(context, [
+      ItemServicio(
+        servicioId: 'manual',
+        nombre: nombre,
+        precioAplicado: precio,
+      ),
+    ]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final serviciosAsync = ref.watch(serviciosActivosProvider);
+    final espacioTeclado = MediaQuery.viewInsetsOf(context).bottom;
+
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + espacioTeclado),
+        child: serviciosAsync.when(
+          loading: () => const SizedBox(
+            height: 180,
+            child: Center(child: CircularProgressIndicator()),
+          ),
+          error: (e, _) => Text('Error al cargar servicios: $e'),
+          data: (servicios) {
+            if (servicios.isEmpty) {
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text('Corte Realizado', style: AppStyles.tituloSeccion),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'No hay servicios cargados en el catálogo. Ingresa el servicio para enviarlo a caja:',
+                    style: AppStyles.subtitulo,
+                  ),
+                  const SizedBox(height: 14),
+                  TextField(
+                    controller: _nombreManualController,
+                    decoration: const InputDecoration(
+                      labelText: 'Servicio',
+                      hintText: 'Ej: Corte clásico',
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _precioManualController,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: 'Precio',
+                      hintText: 'Ej: 10000',
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: _confirmarManual,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.realizada,
+                      foregroundColor: AppColors.textoPrincipal,
+                    ),
+                    child: const Text('Enviar a caja'),
+                  ),
+                ],
+              );
+            }
+
+            int total = 0;
+            for (final s in servicios) {
+              if (_idsElegidos.contains(s.id)) {
+                total += s.precio;
+              }
+            }
+
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text('Corte Realizado', style: AppStyles.tituloSeccion),
+                const SizedBox(height: 4),
+                const Text(
+                  'Selecciona los servicios realizados para enviar a caja.',
+                  style: AppStyles.subtitulo,
+                ),
+                const SizedBox(height: 14),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 300),
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    itemCount: servicios.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 8),
+                    itemBuilder: (_, index) {
+                      final servicio = servicios[index];
+                      final marcado = _idsElegidos.contains(servicio.id);
+                      return Card(
+                        clipBehavior: Clip.antiAlias,
+                        child: CheckboxListTile(
+                          value: marcado,
+                          activeColor: AppColors.realizada,
+                          title: Text(
+                            servicio.nombre,
+                            style: AppStyles.textoTarjeta,
+                          ),
+                          subtitle: Text(
+                            _formatearPrecio(servicio.precio),
+                            style: AppStyles.detalle,
+                          ),
+                          onChanged: (valor) {
+                            setState(() {
+                              if (valor == true) {
+                                _idsElegidos.add(servicio.id);
+                              } else {
+                                _idsElegidos.remove(servicio.id);
+                              }
+                            });
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text('Total servicios', style: AppStyles.etiqueta),
+                    Text(_formatearPrecio(total), style: AppStyles.monto),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                ElevatedButton(
+                  onPressed: _idsElegidos.isEmpty
+                      ? null
+                      : () => _confirmarDesdeCatalogo(servicios),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.realizada,
+                    foregroundColor: AppColors.textoPrincipal,
+                  ),
+                  child: const Text('Enviar a caja'),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );

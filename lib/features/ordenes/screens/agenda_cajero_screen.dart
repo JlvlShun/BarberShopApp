@@ -15,7 +15,9 @@ class AgendaCajeroScreen extends ConsumerWidget {
     final usuario = ref.watch(usuarioActualProvider).value;
 
     return Scaffold(
-      appBar: CustomAppBar(titulo: 'Agenda Cajero'),
+      appBar: CustomAppBar(
+        titulo: usuario?.esAdmin == true ? 'Cobros' : 'Agenda Cajero',
+      ),
 
       bottomNavigationBar: usuario == null
           ? null

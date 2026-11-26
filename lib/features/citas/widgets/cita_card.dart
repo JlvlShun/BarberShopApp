@@ -20,7 +20,11 @@ class CitaCard extends StatelessWidget {
     Color colorTexto = AppColors.textoPendiente;
     Color colorFondo = AppColors.fondoPendiente;
 
-    if (cita.estado == EstadoCita.completada) {
+    if (cita.estado == EstadoCita.realizada) {
+      textoEstado = 'Realizado';
+      colorTexto = AppColors.textoRealizada;
+      colorFondo = AppColors.fondoRealizada;
+    } else if (cita.estado == EstadoCita.completada) {
       textoEstado = 'Completada';
       colorTexto = AppColors.textoCompletada;
       colorFondo = AppColors.fondoCompletada;

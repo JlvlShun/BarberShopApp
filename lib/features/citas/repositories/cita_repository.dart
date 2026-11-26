@@ -100,9 +100,9 @@ class CitaRepository {
   });
 
   Future<void> actualizarEstadoCita(String id, EstadoCita estado) {
-    if (estado == EstadoCita.completada) {
+    if (estado == EstadoCita.completada || estado == EstadoCita.realizada) {
       throw const DomainException(
-        'La cita ya ha sido completada, solo se puede cancelar una cita pendiente',
+        'El cierre y cobro de la cita deben registrarse mediante una orden',
       );
     }
     return _coleccion.doc(id).update({'estado': estado.name});

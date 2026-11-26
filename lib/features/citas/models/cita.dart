@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-enum EstadoCita { pendiente, completada, cancelada }
+enum EstadoCita { pendiente, realizada, completada, cancelada }
 
 class Cita {
   final String id;

@@ -49,7 +49,7 @@ class OrdenRepository {
       if (citaSnap.data()!['estado'] != EstadoCita.pendiente.name) {
         throw const DomainException('La cita ya no está pendiente');
       }
-      trans.update(citaRef, {'estado': EstadoCita.completada.name});
+      trans.update(citaRef, {'estado': EstadoCita.realizada.name});
       trans.set(_ordenes.doc(orden.id), orden.toMap());
     });
   }
