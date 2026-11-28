@@ -1,3 +1,4 @@
+import 'package:barbershop_app/core/theme/styles.dart';
 import 'package:barbershop_app/features/autenticacion/providers/auth_providers.dart';
 import 'package:barbershop_app/features/usuarios/providers/usuario_providers.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,7 +10,6 @@ import 'package:barbershop_app/features/ordenes/screens/agenda_cajero_screen.dar
 import 'features/autenticacion/screens/login_screen.dart';
 
 import 'package:barbershop_app/core/theme/app_theme.dart';
-
 
 class BarberShopApp extends ConsumerWidget {
   const BarberShopApp({super.key});
@@ -52,8 +52,22 @@ class AuthGate extends ConsumerWidget {
         return usuarioState.when(
           data: (usuario) {
             if (usuario == null || !usuario.estaActivo) {
-              return const Scaffold(
-                body: Center(child: Text('Usuario inactivo')),
+              return Scaffold(
+                body: Padding(
+                  padding: AppStyles.paddingPantalla,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text("Actualmente tu cuenta está inactiva"),
+                      SizedBox(height: 10),
+                      ElevatedButton(
+                        onPressed: () =>
+                            ref.read(authRepositoryProvider).cerrarSesion(),
+                        child: Text("Cerrar Sesión"),
+                      ),
+                    ],
+                  ),
+                ),
               );
             }
             return _pantallaSegunRol(usuario);
