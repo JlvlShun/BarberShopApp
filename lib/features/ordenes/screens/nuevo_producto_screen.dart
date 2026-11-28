@@ -1,5 +1,7 @@
 import 'package:barbershop_app/core/utils/time_format.dart';
+import 'package:barbershop_app/core/widgets/custom_app_bar.dart';
 import 'package:barbershop_app/features/ordenes/models/orden.dart';
+import 'package:barbershop_app/features/usuarios/providers/usuario_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:barbershop_app/features/catalogo/providers/catalogo_providers.dart';
@@ -19,10 +21,14 @@ class _NuevoProductoScreen extends ConsumerState<NuevoProductoScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final usuarioAsync = ref.watch(usuarioActualProvider);
     final productosAsync = ref.watch(productosActivosProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Venta directa')),
+      appBar: CustomAppBar(
+        titulo: 'Venta directa',
+        subtitulo: usuarioAsync.value?.nombre,
+      ),
 
       body: Column(
         children: [

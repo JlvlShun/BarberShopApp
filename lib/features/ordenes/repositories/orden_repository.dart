@@ -23,6 +23,14 @@ class OrdenRepository {
             .toList(),
       );
 
+  Stream<Orden?> obtenerOrdenesProxima() => _ordenes
+      .where('estado', isEqualTo: EstadoOrden.pendiente.name)
+      .orderBy('fecha')
+      .limit(1)
+      .snapshots()
+      .map((s) => s.docs.isEmpty ? null : Orden.fromMap(s.docs.first.data(), s.docs.first.id)
+      );
+
   Stream<Orden?> obtenerOrden(String id) => _ordenes
       .doc(id)
       .snapshots()

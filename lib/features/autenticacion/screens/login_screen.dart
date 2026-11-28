@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'restablecer_contrasena_screen.dart';
 
-/// Permite que el personal acceda a la aplicación con su cuenta.
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 

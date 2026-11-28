@@ -5,8 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:barbershop_app/features/usuarios/models/usuario.dart';
 import 'package:barbershop_app/features/citas/screen/agenda_screen.dart';
 import 'package:barbershop_app/features/ordenes/screens/agenda_cajero_screen.dart';
+
 import 'features/autenticacion/screens/login_screen.dart';
+
 import 'package:barbershop_app/core/theme/app_theme.dart';
+
 
 class BarberShopApp extends ConsumerWidget {
   const BarberShopApp({super.key});
@@ -55,18 +58,16 @@ class AuthGate extends ConsumerWidget {
             }
             return _pantallaSegunRol(usuario);
           },
-          loading: () => const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          ),
+          loading: () =>
+              const Scaffold(body: Center(child: CircularProgressIndicator())),
           error: (e, st) {
             debugPrint('Error usuario: $e\n$st');
             return Scaffold(body: Center(child: Text('Error: $e')));
           },
         );
       },
-      loading: () => const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      ),
+      loading: () =>
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (e, _) => Scaffold(body: Center(child: Text('Error: $e'))),
     );
   }
@@ -76,8 +77,6 @@ class AuthGate extends ConsumerWidget {
     if (usuario.atiendeCitas) return const AgendaScreen();
     if (usuario.puedeCobrar) return const AgendaCajeroScreen();
 
-    return const Scaffold(
-      body: Center(child: Text('USUARIO SIN ROL')),
-    );
+    return const Scaffold(body: Center(child: Text('USUARIO SIN ROL')));
   }
 }

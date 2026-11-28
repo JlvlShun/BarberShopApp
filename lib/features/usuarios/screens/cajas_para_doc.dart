@@ -58,7 +58,7 @@ class CajasDocScreen extends ConsumerWidget {
                             subtitulo: 'clp ${c.totalGeneral.toString()} ',
                             icono: Icons.atm_rounded,
                             accion: () {
-                              Placeholder(); //funcionDocContador(c)
+                              Placeholder();
                             },
                           ),
                         ),

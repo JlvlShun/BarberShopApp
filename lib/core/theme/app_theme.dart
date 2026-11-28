@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'colors.dart';
 import 'styles.dart';
 
-/// Define la apariencia oscura compartida por toda la aplicación.
 class AppTheme {
   AppTheme._();
 

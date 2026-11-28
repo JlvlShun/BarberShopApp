@@ -1,10 +1,10 @@
 import 'package:barbershop_app/core/theme/colors.dart';
 import 'package:barbershop_app/core/theme/styles.dart';
 import 'package:barbershop_app/features/ordenes/providers/orden_providers.dart';
+import 'package:barbershop_app/features/ordenes/screens/cobrar_orden_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Muestra las órdenes completadas que todavía esperan el cobro.
 class CitasCompletadasScreen extends ConsumerWidget {
   const CitasCompletadasScreen({super.key});
 
@@ -36,7 +36,16 @@ class CitasCompletadasScreen extends ConsumerWidget {
               final hora =
                   '${orden.fecha.hour.toString().padLeft(2, '0')}:${orden.fecha.minute.toString().padLeft(2, '0')}';
               return Card(
+                clipBehavior: Clip.antiAlias,
                 child: ListTile(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => CobrarOrdenScreen(orden: orden),
+                      ),
+                    );
+                  },
                   leading: Text(hora, style: AppStyles.monto),
                   title: Text(
                     orden.nombreCliente ?? 'Cliente',

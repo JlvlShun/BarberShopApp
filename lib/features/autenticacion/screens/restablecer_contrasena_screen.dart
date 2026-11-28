@@ -4,7 +4,6 @@ import 'package:barbershop_app/core/theme/styles.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Ayuda al trabajador a solicitar un correo para elegir una contraseña nueva.
 class RestablecerContrasenaScreen extends ConsumerStatefulWidget {
   const RestablecerContrasenaScreen({super.key});
 

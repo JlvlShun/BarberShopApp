@@ -1,4 +1,5 @@
 import 'package:barbershop_app/core/errors/domain_exception.dart';
+import 'package:barbershop_app/features/citas/models/cita.dart';
 import 'package:barbershop_app/features/ordenes/models/orden.dart';
 import 'package:barbershop_app/features/transacciones/models/transaccion.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -15,6 +16,8 @@ class TransaccionRepository {
       _baseDatos.collection('cajas');
   CollectionReference<Map<String, dynamic>> get _ordenes =>
       _baseDatos.collection('ordenes');
+  CollectionReference<Map<String, dynamic>> get _citas =>
+      _baseDatos.collection('citas');
 
   Future<Transaccion> registrarCobro({
     required String idOrden,
@@ -32,6 +35,11 @@ class TransaccionRepository {
 
       if (orden.estado != EstadoOrden.pendiente) {
         throw const DomainException('La orden ya fue procesada');
+      }
+
+      DocumentSnapshot<Map<String, dynamic>>? citaSnap;
+      if (orden.citaId != null) {
+        citaSnap = await trans.get(_citas.doc(orden.citaId!));
       }
 
       final productosFinales = [...orden.productos, ...productosAgregados];
@@ -59,7 +67,13 @@ class TransaccionRepository {
       trans.update(ordenRef, {
         'estado': EstadoOrden.pagada.name,
         'productos': datosActualizados['productos'],
+        'montoTotal': ordenActualizada.montoTotal,
       });
+      if (citaSnap != null && citaSnap.exists) {
+        trans.update(citaSnap.reference, {
+          'estado': EstadoCita.completada.name,
+        });
+      }
       trans.set(transRef, transaccion.toMap());
       trans.set(
         _cajas.doc(idCaja),

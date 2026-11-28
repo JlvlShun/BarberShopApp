@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:barbershop_app/core/theme/styles.dart';
 
-class CajaFechaNavegacion extends StatelessWidget {
+class SelectorNavegacion extends StatelessWidget {
   final String textoPeriodo;
   final VoidCallback onAnterior;
   final VoidCallback onSiguiente;
 
-  const CajaFechaNavegacion({
+  const SelectorNavegacion({
     super.key,
     required this.textoPeriodo,
     required this.onAnterior,

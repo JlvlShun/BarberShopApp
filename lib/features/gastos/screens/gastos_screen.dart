@@ -4,9 +4,8 @@ import 'package:barbershop_app/core/widgets/custom_app_bar.dart';
 import 'package:barbershop_app/core/widgets/custom_bottom_nav.dart';
 import 'package:barbershop_app/features/usuarios/providers/usuario_providers.dart';
 import 'package:barbershop_app/features/caja/widgets/caja_resumen_card.dart';
-import 'package:barbershop_app/features/caja/widgets/caja_fecha_navegacion.dart';
-import 'package:barbershop_app/features/caja/functions/caja_fechas.dart';
-import 'package:barbershop_app/features/gastos/providers/gastos_fecha_provider.dart';
+import 'package:barbershop_app/core/widgets/caja_fecha_navegacion.dart';
+import 'package:barbershop_app/core/providers/fecha_notifier.dart';
 import 'package:barbershop_app/features/gastos/widgets/gastos_item_widget.dart';
 import 'package:barbershop_app/features/transacciones/models/transaccion.dart';
 import 'package:barbershop_app/features/transacciones/providers/transaccion_providers.dart';
@@ -18,33 +17,40 @@ class GastosScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final usuario = ref.watch(usuarioActualProvider).value;
+    final usuarioAsync = ref.watch(usuarioActualProvider);
 
-    if (usuario == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
-    }
-
-    if (!usuario.esAdmin) {
-      return const Scaffold(
-        body: Center(child: Text('Acceso solo para administradores')),
-      );
-    }
-
-    return Scaffold(
-      appBar: const CustomAppBar(titulo: 'Gastos del local'),
-
-      bottomNavigationBar: CustomBottomNav(usuario: usuario),
-
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const NuevoGastoScreen()),
+    return usuarioAsync.when(
+      data: (usuario) {
+        if (!usuario!.esAdmin) {
+          return Scaffold(
+            body: Center(child: Text('Acceso solo para administradores')),
           );
-        },
-        child: const Icon(Icons.add),
-      ),
-      body: const GastosBodyWidget(),
+        }
+
+        return Scaffold(
+          appBar: CustomAppBar(
+            titulo: 'Gastos del local',
+            subtitulo: usuario.nombre,
+          ),
+
+          bottomNavigationBar: CustomBottomNav(usuario: usuario),
+
+          floatingActionButton: FloatingActionButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const NuevoGastoScreen(),
+                ),
+              );
+            },
+            child: const Icon(Icons.add),
+          ),
+          body: const GastosBodyWidget(),
+        );
+      },
+      error: (error, stack) => Center(child: Text('Error: $error')),
+      loading: () => Scaffold(body: Center(child: CircularProgressIndicator())),
     );
   }
 }
@@ -54,7 +60,7 @@ class GastosBodyWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final fechaSeleccionada = ref.watch(gastosFechaProvider);
+    final fechaSeleccionada = ref.watch(mesProvider);
 
     final transaccionesAsync = ref.watch(
       transaccionPorMesProvider((
@@ -67,13 +73,13 @@ class GastosBodyWidget extends ConsumerWidget {
       padding: const EdgeInsets.all(20),
       child: Column(
         children: [
-          CajaFechaNavegacion(
+          SelectorNavegacion(
             textoPeriodo: obtenerTextoPeriodo('Mes', fechaSeleccionada),
             onAnterior: () {
-              ref.read(gastosFechaProvider.notifier).moverMes(-1);
+              ref.read(mesProvider.notifier).moverMes(-1);
             },
             onSiguiente: () {
-              ref.read(gastosFechaProvider.notifier).moverMes(1);
+              ref.read(mesProvider.notifier).moverMes(1);
             },
           ),
           const SizedBox(height: 12),

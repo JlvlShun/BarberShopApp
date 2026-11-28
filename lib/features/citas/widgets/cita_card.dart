@@ -3,7 +3,6 @@ import 'package:barbershop_app/core/theme/styles.dart';
 import 'package:barbershop_app/features/citas/models/cita.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Tarjeta simple para mostrar una cita en Agenda o Historial.
 class CitaCard extends StatelessWidget {
   const CitaCard({super.key, required this.cita, this.onTap});
 
@@ -15,7 +14,6 @@ class CitaCard extends StatelessWidget {
     final hora =
         '${cita.fecha.hour.toString().padLeft(2, '0')}:${cita.fecha.minute.toString().padLeft(2, '0')}';
 
-    // Texto y colores según el estado de la cita
     String textoEstado = 'Pendiente';
     Color colorTexto = AppColors.textoPendiente;
     Color colorFondo = AppColors.fondoPendiente;
@@ -24,7 +22,8 @@ class CitaCard extends StatelessWidget {
       textoEstado = 'Completada';
       colorTexto = AppColors.textoCompletada;
       colorFondo = AppColors.fondoCompletada;
-    } else if (cita.estado == EstadoCita.cancelada) {
+    }
+    if (cita.estado == EstadoCita.cancelada) {
       textoEstado = 'Cancelada';
       colorTexto = AppColors.textoCancelada;
       colorFondo = AppColors.fondoCancelada;
@@ -33,7 +32,7 @@ class CitaCard extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: ListTile(
-        onTap: onTap,
+        onLongPress: onTap,
         leading: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
