@@ -113,7 +113,7 @@ class _NuevoGastoScreenState extends ConsumerState<NuevoGastoScreen> {
                                 concepto: concepto,
                               );
 
-                          if (!mounted) return;
+                          if (!context.mounted) return;
 
                           Navigator.pop(context);
 

@@ -23,6 +23,14 @@ class OrdenRepository {
             .toList(),
       );
 
+  Stream<Orden?> obtenerOrdenesProxima() => _ordenes
+      .where('estado', isEqualTo: EstadoOrden.pendiente.name)
+      .orderBy('fecha')
+      .limit(1)
+      .snapshots()
+      .map((s) => s.docs.isEmpty ? null : Orden.fromMap(s.docs.first.data(), s.docs.first.id)
+      );
+
   Stream<Orden?> obtenerOrden(String id) => _ordenes
       .doc(id)
       .snapshots()
@@ -49,7 +57,7 @@ class OrdenRepository {
       if (citaSnap.data()!['estado'] != EstadoCita.pendiente.name) {
         throw const DomainException('La cita ya no está pendiente');
       }
-      trans.update(citaRef, {'estado': EstadoCita.realizada.name});
+      trans.update(citaRef, {'estado': EstadoCita.completada.name});
       trans.set(_ordenes.doc(orden.id), orden.toMap());
     });
   }

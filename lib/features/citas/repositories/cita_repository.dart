@@ -100,7 +100,7 @@ class CitaRepository {
   });
 
   Future<void> actualizarEstadoCita(String id, EstadoCita estado) {
-    if (estado == EstadoCita.completada || estado == EstadoCita.realizada) {
+    if (estado == EstadoCita.completada) {
       throw const DomainException(
         'El cierre y cobro de la cita deben registrarse mediante una orden',
       );

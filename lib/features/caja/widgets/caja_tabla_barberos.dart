@@ -38,7 +38,7 @@ class CajaTablaBarberos extends StatelessWidget {
                     children: [
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        child: Text('${barbero.nombre}'),
+                        child: Text(barbero.nombre),
                       ),
 
                       Padding(

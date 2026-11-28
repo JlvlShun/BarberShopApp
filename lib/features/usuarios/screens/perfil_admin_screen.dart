@@ -78,7 +78,6 @@ class _PerfilAdminScreenState extends ConsumerState<PerfilAdminScreen> {
             Text(usuario.correo, style: AppStyles.subtitulo),
             const SizedBox(height: 24),
             
-           //text: 'Roles: ${usuario.roles.map((r) => r.name).join(', ')}',
           
           Text.rich(
               TextSpan(
@@ -86,7 +85,7 @@ class _PerfilAdminScreenState extends ConsumerState<PerfilAdminScreen> {
                 children: [
                   const TextSpan(text: 'ROLES:   '),
                   TextSpan(
-                    text: '${usuario.roles.map((r) => r.name).join(', ')}',
+                    text: usuario.roles.map((r) => r.name).join(', '),
                     style: AppStyles.monto.copyWith(
                       color: AppColors.acentoClaro,
                     ),

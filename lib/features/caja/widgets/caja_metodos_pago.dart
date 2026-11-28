@@ -33,7 +33,6 @@ class CajaMetodosPago extends StatelessWidget {
             ),
             const SizedBox(height: 16),
 
-            //barra ajustable segun proporciones
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
               child: Row(

@@ -5,8 +5,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'cita_form_screen.dart';
 
-/// Ofrece accesos rápidos para vender un producto o agendar una cita.
-/// Se abre sobre la agenda sin cubrir visualmente el resto de la pantalla.
 class AccionRapidaSheet extends StatelessWidget {
   final double margenInferior;
   final double margenDerecho;
@@ -23,7 +21,6 @@ class AccionRapidaSheet extends StatelessWidget {
       type: MaterialType.transparency,
       child: Stack(
         children: [
-          // Tocar fuera del menú permite volver a la agenda.
           Positioned.fill(
             child: GestureDetector(
               onTap: () => Navigator.pop(context),
@@ -31,7 +28,6 @@ class AccionRapidaSheet extends StatelessWidget {
             ),
           ),
 
-          // Se posiciona en las mismas coordenadas del botón "+" para no tapar la barra inferior.
           Positioned(
             right: margenDerecho,
             bottom: margenInferior,
@@ -39,7 +35,6 @@ class AccionRapidaSheet extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                // Permite comenzar una venta directa de productos.
                 _botonFlotante(
                   icono: Icons.shopping_bag_outlined,
                   titulo: 'Venta de producto',
@@ -55,7 +50,6 @@ class AccionRapidaSheet extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
 
-                // Cierra el menú antes de abrir el formulario de una cita nueva.
                 _botonFlotante(
                   icono: Icons.event_available_outlined,
                   titulo: 'Nueva cita',
@@ -71,7 +65,6 @@ class AccionRapidaSheet extends StatelessWidget {
                 ),
                 const SizedBox(height: 14),
 
-                // El botón de cierre ocupa exactamente el lugar del botón "+".
                 FloatingActionButton(
                   heroTag: null,
                   onPressed: () => Navigator.pop(context),

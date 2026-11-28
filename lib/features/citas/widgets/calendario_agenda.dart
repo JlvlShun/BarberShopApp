@@ -2,7 +2,6 @@ import 'package:barbershop_app/core/theme/colors.dart';
 import 'package:barbershop_app/core/theme/styles.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Calendario simple: 1 fila de 7 días en Semanal, o CalendarDatePicker nativo en Mensual.
 class CalendarioAgenda extends StatelessWidget {
   const CalendarioAgenda({
     super.key,
@@ -25,7 +24,6 @@ class CalendarioAgenda extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Vista MENSUAL: calendario nativo de Flutter (sin cálculos manuales)
     if (esMensual) {
       return Card(
         child: CalendarDatePicker(
@@ -37,7 +35,6 @@ class CalendarioAgenda extends StatelessWidget {
       );
     }
 
-    // Vista SEMANAL: Lunes a Domingo de la semana actual
     final lunes = DateTime(
       fechaActual.year,
       fechaActual.month,

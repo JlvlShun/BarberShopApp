@@ -6,7 +6,6 @@ import 'package:barbershop_app/features/usuarios/providers/usuario_providers.dar
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Presenta las citas que ya se completaron o se cancelaron.
 class HistorialCitasScreen extends ConsumerWidget {
   const HistorialCitasScreen({super.key});
 

@@ -5,7 +5,6 @@ import 'package:barbershop_app/features/ordenes/screens/cobrar_orden_screen.dart
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Muestra las órdenes completadas que todavía esperan el cobro.
 class CitasCompletadasScreen extends ConsumerWidget {
   const CitasCompletadasScreen({super.key});
 

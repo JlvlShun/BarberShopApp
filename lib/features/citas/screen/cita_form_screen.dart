@@ -11,7 +11,6 @@ import 'package:barbershop_app/features/usuarios/providers/usuario_providers.dar
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Permite crear una cita o modificar una que todavía esté pendiente.
 class CitaFormScreen extends ConsumerStatefulWidget {
   const CitaFormScreen({super.key, this.cita});
 
@@ -33,7 +32,6 @@ class _CitaFormScreenState extends ConsumerState<CitaFormScreen> {
   @override
   void initState() {
     super.initState();
-    // Al abrir una cita existente, mostramos los datos que ya tenía guardados.
     if (widget.cita != null) {
       _clienteController.text = widget.cita!.nombreCliente;
       _fecha = widget.cita!.fecha;
@@ -49,10 +47,13 @@ class _CitaFormScreenState extends ConsumerState<CitaFormScreen> {
   }
 
   Future<void> _elegirFecha() async {
+    final ahora = DateTime.now();
+    final hoy = DateTime(ahora.year, ahora.month, ahora.day);
+
     final elegida = await showDatePicker(
       context: context,
-      initialDate: _fecha,
-      firstDate: DateTime(2024),
+      initialDate: _fecha.isBefore(hoy) ? hoy : _fecha,
+      firstDate: hoy,
       lastDate: DateTime(2030),
     );
     if (elegida != null) {
@@ -72,8 +73,50 @@ class _CitaFormScreenState extends ConsumerState<CitaFormScreen> {
       },
     );
     if (elegida != null) {
+      final ahora = DateTime.now();
+      final fechaConHora = DateTime(
+        _fecha.year,
+        _fecha.month,
+        _fecha.day,
+        elegida.hour,
+        elegida.minute,
+      );
+
+      if (fechaConHora.isBefore(ahora)) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('No pudes elegir una hora que ya pasó')),
+        );
+        return;
+      }
       setState(() => _hora = elegida);
     }
+  }
+
+  Future<bool> _preguntarSiGuardaHoraPasada(DateTime fechaFinal) async {
+    final h = fechaFinal.hour.toString().padLeft(2, '0');
+    final m = fechaFinal.minute.toString().padLeft(2, '0');
+
+    final respuesta = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Hora anterior a la actual'),
+        content: Text(
+          'La hora seleccionada ($h:$m) ya pasó. ¿Deseas guardar la cita igual?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cambiar hora'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Guardar igual'),
+          ),
+        ],
+      ),
+    );
+    return respuesta == true;
   }
 
   Future<bool> _preguntarSiGuardaConChoque(Cita choque) async {
@@ -105,11 +148,9 @@ class _CitaFormScreenState extends ConsumerState<CitaFormScreen> {
   Usuario? _obtenerBarberoElegido(List<Usuario> barberos) {
     final usuarioActual = ref.read(usuarioActualProvider).asData?.value;
 
-    // Un barbero crea o modifica la cita siempre a su propio nombre.
     if (usuarioActual != null && !usuarioActual.esAdmin) {
       return usuarioActual;
     }
-    // Un administrador puede elegir qué barbero atenderá al cliente.
     for (final b in barberos) {
       if (b.id == _idBarbero) return b;
     }
@@ -136,6 +177,11 @@ class _CitaFormScreenState extends ConsumerState<CitaFormScreen> {
       _hora.minute,
     );
 
+    if (!_esEdicion && fechaHora.isBefore(DateTime.now())) {
+      final continuar = await _preguntarSiGuardaHoraPasada(fechaHora);
+      if (!continuar) return;
+    }
+
     setState(() => _guardando = true);
     try {
       final repo = ref.read(citaRepositoryProvider);
@@ -148,7 +194,6 @@ class _CitaFormScreenState extends ConsumerState<CitaFormScreen> {
           barbero,
         );
       } else {
-        // Antes de guardar, revisamos si el barbero ya tiene una cita a esa hora.
         final choque = await repo.buscarCitaIncidente(
           idBarbero: barbero.id,
           fecha: fechaHora,
@@ -174,9 +219,8 @@ class _CitaFormScreenState extends ConsumerState<CitaFormScreen> {
       if (mounted) Navigator.pop(context);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error al guardar: $e')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Error al guardar: $e')));
       }
     } finally {
       if (mounted) setState(() => _guardando = false);
@@ -209,9 +253,9 @@ class _CitaFormScreenState extends ConsumerState<CitaFormScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error al enviar a caja: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error al enviar a caja: $e')));
       }
     } finally {
       if (mounted) setState(() => _guardando = false);
@@ -227,9 +271,8 @@ class _CitaFormScreenState extends ConsumerState<CitaFormScreen> {
       if (mounted) Navigator.pop(context);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error al cancelar: $e')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Error al cancelar: $e')));
       }
     } finally {
       if (mounted) setState(() => _guardando = false);
@@ -245,9 +288,9 @@ class _CitaFormScreenState extends ConsumerState<CitaFormScreen> {
     final puedeEditar =
         !_esEdicion || widget.cita!.estado == EstadoCita.pendiente;
 
-    // Solo se presenta en el selector un barbero que todavía esté activo.
     String? valorBarbero;
-    final idBuscado = _idBarbero ?? (barberos.isNotEmpty ? barberos.first.id : null);
+    final idBuscado =
+        _idBarbero ?? (barberos.isNotEmpty ? barberos.first.id : null);
     for (final b in barberos) {
       if (b.id == idBuscado) valorBarbero = b.id;
     }
@@ -262,7 +305,6 @@ class _CitaFormScreenState extends ConsumerState<CitaFormScreen> {
         child: ListView(
           padding: AppStyles.paddingPantalla,
           children: [
-            // Se registra el nombre con el que aparecerá el cliente en la cita.
             const Text('Nombre del cliente', style: AppStyles.etiqueta),
             const SizedBox(height: 8),
             TextField(
@@ -272,7 +314,6 @@ class _CitaFormScreenState extends ConsumerState<CitaFormScreen> {
             ),
             const SizedBox(height: 16),
 
-            // El usuario elige cuándo recibirá al cliente.
             Row(
               children: [
                 Expanded(
@@ -293,7 +334,6 @@ class _CitaFormScreenState extends ConsumerState<CitaFormScreen> {
               ],
             ),
 
-            // Los administradores pueden asignar la cita a otro barbero.
             if (esAdmin && barberos.isNotEmpty) ...[
               const SizedBox(height: 16),
               const Text('Barbero o Admin asignado', style: AppStyles.etiqueta),
@@ -324,7 +364,6 @@ class _CitaFormScreenState extends ConsumerState<CitaFormScreen> {
             ],
             const SizedBox(height: 24),
 
-            // Las acciones disponibles dependen de si se crea o modifica la cita.
             if (puedeEditar) ...[
               ElevatedButton(
                 onPressed: _guardando ? null : () => _guardar(barberos),
@@ -368,7 +407,7 @@ class _CitaFormScreenState extends ConsumerState<CitaFormScreen> {
   }
 
   Widget _mensajeEstadoBloqueado(EstadoCita estado) {
-    if (estado == EstadoCita.realizada) {
+    if (estado == EstadoCita.completada) {
       return Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
@@ -387,19 +426,14 @@ class _CitaFormScreenState extends ConsumerState<CitaFormScreen> {
       );
     }
 
-    final texto = estado == EstadoCita.completada
-        ? 'Esta cita ya fue cobrada y completada.'
-        : 'Esta cita fue cancelada y no se puede editar.';
-
     return Text(
-      texto,
+      'Cita en progreso',
       style: AppStyles.subtitulo,
       textAlign: TextAlign.center,
     );
   }
 }
 
-/// Hoja inferior para elegir los servicios realizados antes de enviar la orden al cajero.
 class _SeleccionarServiciosSheet extends ConsumerStatefulWidget {
   const _SeleccionarServiciosSheet();
 

@@ -13,3 +13,4 @@ final ordenesPendientesProvider = StreamProvider.autoDispose<List<Orden>>(
 final ordenProvider = StreamProvider.autoDispose.family<Orden?, String>(
   (ref, id) => ref.watch(ordenRepositoryProvider).obtenerOrden(id),
 );
+final ordenProximaProvider = StreamProvider.autoDispose<Orden?>((ref) => ref.watch(ordenRepositoryProvider).obtenerOrdenesProxima());

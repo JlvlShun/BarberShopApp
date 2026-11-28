@@ -2,12 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:barbershop_app/core/widgets/custom_app_bar.dart';
 import 'package:barbershop_app/core/widgets/custom_bottom_nav.dart';
-import 'package:barbershop_app/features/caja/functions/caja_fechas.dart';
+import 'package:barbershop_app/core/utils/time_format.dart';
 import 'package:barbershop_app/features/caja/providers/caja_filtro_providers.dart';
 import 'package:barbershop_app/features/caja/providers/caja_providers.dart';
 import 'package:barbershop_app/features/usuarios/providers/usuario_providers.dart';
 import 'package:barbershop_app/features/transacciones/providers/transaccion_providers.dart';
-import 'package:barbershop_app/features/caja/widgets/caja_fecha_navegacion.dart';
+import 'package:barbershop_app/core/widgets/caja_fecha_navegacion.dart';
 import 'package:barbershop_app/features/caja/widgets/caja_admin_view.dart';
 import 'package:barbershop_app/features/caja/widgets/caja_barbero_view.dart';
 import 'package:barbershop_app/features/caja/models/caja.dart';
@@ -46,9 +46,7 @@ class CajaScreen extends ConsumerWidget {
 
       bottomNavigationBar: usuario == null
           ? null
-          : CustomBottomNav(
-              usuario: usuario,
-            ),
+          : CustomBottomNav(usuario: usuario),
       body: const CajaBodyWidget(),
     );
   }
@@ -86,7 +84,7 @@ class CajaBodyWidget extends ConsumerWidget {
       padding: const EdgeInsets.all(20),
       child: Column(
         children: [
-          CajaFechaNavegacion(
+          SelectorNavegacion(
             textoPeriodo: obtenerTextoPeriodo(
               filtro.periodo,
               filtro.fechaSeleccionada,
@@ -131,14 +129,14 @@ class CajaBodyWidget extends ConsumerWidget {
                   return CajaAdminView(
                     caja: esMes ? cajaAsync?.value : null,
                     transacciones: transacciones,
-                    ordenes: ordenes
+                    ordenes: ordenes,
                   );
                 }
 
                 return CajaBarberoView(
                   usuario: usuario,
                   transacciones: transacciones,
-                  ordenes: ordenes
+                  ordenes: ordenes,
                 );
               },
             ),

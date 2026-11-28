@@ -124,7 +124,7 @@ class _MasScreenState extends ConsumerState<MasScreen> {
                           const TextSpan(text: 'ROLES:   '),
                           TextSpan(
                             text:
-                                '${usuario.roles.map((r) => r.name).join(', ')}',
+                                usuario.roles.map((r) => r.name).join(', '),
                             style: AppStyles.monto.copyWith(
                               color: AppColors.acentoClaro,
                             ),

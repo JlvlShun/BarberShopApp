@@ -99,7 +99,7 @@ class _PerfilScreenState extends ConsumerState<PerfilScreen> {
                 children: [
                   const TextSpan(text: 'ROLES:   '),
                   TextSpan(
-                    text: '${usuario.roles.map((r) => r.name).join(', ')}',
+                    text: usuario.roles.map((r) => r.name).join(', '),
                     style: AppStyles.monto.copyWith(
                       color: AppColors.acentoClaro,
                     ),
