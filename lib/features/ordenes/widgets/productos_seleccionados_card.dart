@@ -10,47 +10,93 @@ class ProductosSeleccionadosCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final total = productos.fold<int>(
-      0,
-      (suma, producto) => suma + producto.subtotal,
-    );
-
     return Card(
+      margin: EdgeInsets.zero,
       child: Padding(
         padding: AppStyles.paddingTarjeta,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Productos seleccionados', style: AppStyles.tituloSeccion),
-            const SizedBox(height: 12),
-
-            ...productos.map(
-              (producto) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        '${producto.nombre} x ${producto.cantidad}',
-                        style: AppStyles.cuerpo,
-                      ),
-                    ),
-                    Text(
-                      formatearMonto(producto.subtotal),
-                      style: AppStyles.monto,
-                    ),
-                  ],
-                ),
+            Text(
+              'Productos seleccionados',
+              style: AppStyles.textoTarjeta.copyWith(
+                fontWeight: FontWeight.bold,
               ),
             ),
-            const Divider(),
-
+            const SizedBox(height: 10),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Total', style: AppStyles.textoTarjeta),
-                Text(formatearMonto(total), style: AppStyles.monto),
+                Expanded(
+                  flex: 5,
+                  child: Text(
+                    'Producto',
+                    style: AppStyles.detalle.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    'Cantidad',
+                    textAlign: TextAlign.center,
+                    style: AppStyles.detalle.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  flex: 3,
+                  child: Text(
+                    'Precio',
+                    textAlign: TextAlign.end,
+                    style: AppStyles.detalle.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
               ],
+            ),
+            const Divider(height: 12),
+            Expanded(
+              child: productos.isEmpty
+                  ? const Center(child: Text('Sin productos agregados'))
+                  : ListView.separated(
+                      itemCount: productos.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 8),
+                      itemBuilder: (context, index) {
+                        final item = productos[index];
+
+                        return Row(
+                          children: [
+                            Expanded(
+                              flex: 5,
+                              child: Text(
+                                item.nombre,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            Expanded(
+                              flex: 2,
+                              child: Text(
+                                '${item.cantidad}',
+                                textAlign: TextAlign.center,
+                                style: AppStyles.monto,
+                              ),
+                            ),
+                            Expanded(
+                              flex: 3,
+                              child: Text(
+                                formatearMonto(item.subtotal),
+                                textAlign: TextAlign.end,
+                                style: AppStyles.monto,
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
             ),
           ],
         ),

@@ -23,6 +23,19 @@ class UsuarioRepository {
         .toList();
   }
 
+  Future<String?> obtenerNombreUsuarioPorId(String uid) async {
+    try {
+      final doc = await _coleccion.doc(uid).get();
+      if (!doc.exists) {
+        return null;
+      }
+      final datos = doc.data() as Map<String, dynamic>;
+      return datos['nombre'] as String?;
+    } catch (error) {
+      return null;
+    }
+  }
+
   Future<List<Usuario>> obtenerUsuariosPorRol(Rol rol) async {
     final snapshot = await _coleccion
         .where('roles', arrayContains: rol.name)

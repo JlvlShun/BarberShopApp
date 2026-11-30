@@ -20,11 +20,11 @@ class CustomBottomNav extends StatelessWidget {
       label: 'Agenda',
       pantalla: () => const AgendaScreen(),
     );
-    final cobros = _NavItem(
-      id: 'cobros',
+    final ordenes = _NavItem(
+      id: 'ordenes',
       icon: Icons.point_of_sale_outlined,
       selectedIcon: Icons.point_of_sale,
-      label: 'Cobros',
+      label: 'Ordenes',
       pantalla: () => const AgendaCajeroScreen(),
     );
     final caja = _NavItem(
@@ -48,17 +48,10 @@ class CustomBottomNav extends StatelessWidget {
       label: 'Más',
       pantalla: () => const MasScreen(),
     );
-    final agendaCajero = _NavItem(
-      id: 'cobros',
-      icon: Icons.point_of_sale_outlined,
-      selectedIcon: Icons.point_of_sale,
-      label: 'Cobros',
-      pantalla: () => const AgendaCajeroScreen(),
-    );
 
-    if (usuario.esAdmin) return [agenda, cobros, caja, gastos, mas];
+    if (usuario.esAdmin) return [agenda, ordenes, caja, gastos, mas];
     if (usuario.atiendeCitas) return [agenda, caja, mas];
-    if (usuario.puedeCobrar) return [agendaCajero, mas];
+    if (usuario.puedeCobrar) return [ordenes, caja, mas];
     return [];
   }
 

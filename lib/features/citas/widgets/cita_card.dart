@@ -4,10 +4,9 @@ import 'package:barbershop_app/features/citas/models/cita.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CitaCard extends StatelessWidget {
-  const CitaCard({super.key, required this.cita, this.onTap});
-
   final Cita cita;
-  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
+  const CitaCard({super.key, required this.cita, this.onLongPress});
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +31,7 @@ class CitaCard extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: ListTile(
-        onLongPress: onTap,
+        onLongPress: onLongPress,
         leading: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [

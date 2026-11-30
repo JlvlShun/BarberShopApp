@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class CajaFiltroNotifier extends Notifier<CajaFiltro> {
   @override
   CajaFiltro build() {
-    return CajaFiltro(periodo: 'Dia', fechaSeleccionada: DateTime.now());
+    return CajaFiltro(periodo: 'Mes', fechaSeleccionada: DateTime.now());
   }
 
   void cambiarTipoPeriodo(String nuevoPeriodo) {

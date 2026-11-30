@@ -13,6 +13,9 @@ class OrdenRepository {
   CollectionReference<Map<String, dynamic>> get _citas =>
       _baseDatos.collection('citas');
 
+  List<Orden> _mapear(QuerySnapshot<Map<String, dynamic>> snapshot) =>
+      snapshot.docs.map((doc) => Orden.fromMap(doc.data(), doc.id)).toList();
+
   Stream<List<Orden>> obtenerOrdenesPendientes() => _ordenes
       .where('estado', isEqualTo: EstadoOrden.pendiente.name)
       .orderBy('fecha')
@@ -23,12 +26,30 @@ class OrdenRepository {
             .toList(),
       );
 
+  Stream<List<Orden>> obtenerOrdenes({DateTime? desde, DateTime? hasta}) {
+    Query<Map<String, dynamic>> query = _ordenes;
+    if (desde != null) {
+      query = query.where(
+        'fecha',
+        isGreaterThanOrEqualTo: Timestamp.fromDate(desde),
+      );
+    }
+    if (hasta != null) {
+      query = query.where('fecha', isLessThan: Timestamp.fromDate(hasta));
+    }
+
+    return query.orderBy('fecha', descending: false).snapshots().map(_mapear);
+  }
+
   Stream<Orden?> obtenerOrdenesProxima() => _ordenes
       .where('estado', isEqualTo: EstadoOrden.pendiente.name)
       .orderBy('fecha')
       .limit(1)
       .snapshots()
-      .map((s) => s.docs.isEmpty ? null : Orden.fromMap(s.docs.first.data(), s.docs.first.id)
+      .map(
+        (s) => s.docs.isEmpty
+            ? null
+            : Orden.fromMap(s.docs.first.data(), s.docs.first.id),
       );
 
   Stream<Orden?> obtenerOrden(String id) => _ordenes
