@@ -58,7 +58,7 @@ class CustomBottomNav extends StatelessWidget {
   int _indiceActual(BuildContext context, List<_NavItem> items) {
     String idActual = 'agenda';
     if (context.findAncestorWidgetOfExactType<AgendaCajeroScreen>() != null) {
-      idActual = 'cobros';
+      idActual = 'ordenes';
     } else if (context.findAncestorWidgetOfExactType<CajaScreen>() != null) {
       idActual = 'caja';
     } else if (context.findAncestorWidgetOfExactType<GastosScreen>() != null) {
