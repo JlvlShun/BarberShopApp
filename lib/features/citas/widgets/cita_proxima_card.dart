@@ -1,7 +1,7 @@
 import 'package:barbershop_app/features/citas/screen/cita_form_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:barbershop_app/core/theme/styles.dart';
-import 'package:barbershop_app/core/utils/time_format.dart';
+import 'package:barbershop_app/core/utils/string_formatter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/cita.dart';

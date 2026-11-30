@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:barbershop_app/core/widgets/custom_app_bar.dart';
 import 'package:barbershop_app/core/widgets/custom_bottom_nav.dart';
-import 'package:barbershop_app/core/utils/time_format.dart';
+import 'package:barbershop_app/core/utils/string_formatter.dart';
 import 'package:barbershop_app/features/caja/providers/caja_filtro_providers.dart';
 import 'package:barbershop_app/features/caja/providers/caja_providers.dart';
 import 'package:barbershop_app/features/usuarios/providers/usuario_providers.dart';

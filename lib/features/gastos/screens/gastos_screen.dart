@@ -9,7 +9,7 @@ import 'package:barbershop_app/core/providers/fecha_notifier.dart';
 import 'package:barbershop_app/features/gastos/widgets/gastos_item_widget.dart';
 import 'package:barbershop_app/features/transacciones/models/transaccion.dart';
 import 'package:barbershop_app/features/transacciones/providers/transaccion_providers.dart';
-import 'package:barbershop_app/core/utils/time_format.dart';
+import 'package:barbershop_app/core/utils/string_formatter.dart';
 import 'package:barbershop_app/features/gastos/screens/nuevo_gasto_screen.dart';
 
 class GastosScreen extends ConsumerWidget {
@@ -103,7 +103,7 @@ class GastosBodyWidget extends ConsumerWidget {
                     width: double.infinity,
                     child: CajaResumenCard(
                       titulo: 'Gastos en el mes',
-                      monto: formatearMonto(totalGastado),
+                      monto: formatearMonto(totalGastado.toString()),
                       descripcion: '${gastos.length} gastos registrados',
                     ),
                   ),

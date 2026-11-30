@@ -1,5 +1,5 @@
 import 'package:barbershop_app/core/theme/styles.dart';
-import 'package:barbershop_app/core/utils/time_format.dart';
+import 'package:barbershop_app/core/utils/string_formatter.dart';
 import 'package:barbershop_app/features/catalogo/models/producto.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -45,7 +45,7 @@ class ProductosDisponiblesCard extends StatelessWidget {
                         return ListTile(
                           contentPadding: EdgeInsets.zero,
                           title: Text(producto.nombre),
-                          subtitle: Text(formatearMonto(producto.precio)),
+                          subtitle: Text(formatearMonto(producto.precio.toString())),
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [

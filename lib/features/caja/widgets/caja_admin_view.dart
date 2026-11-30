@@ -1,3 +1,4 @@
+import 'package:barbershop_app/core/utils/string_formatter.dart';
 import 'package:barbershop_app/features/caja/widgets/caja_resumen_card.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -90,7 +91,7 @@ class CajaAdminView extends ConsumerWidget {
           width: double.infinity,
           child: CajaResumenCard(
             titulo: 'Total de ingresos',
-            monto: '\$$ingresos',
+            monto: formatearMonto(ingresos.toString()),
             descripcion: 'Ingresos del periodo seleccionado'
           )
         ),
@@ -101,7 +102,7 @@ class CajaAdminView extends ConsumerWidget {
             Expanded(
               child: CajaResumenCard(
                 titulo: 'Cortes',
-                monto: '\$$cortes',
+                monto: formatearMonto(cortes.toString()),
                 descripcion: '$cantidadCortes realizados'
               )
             ),
@@ -110,7 +111,7 @@ class CajaAdminView extends ConsumerWidget {
             Expanded(
               child: CajaResumenCard(
                 titulo: 'Ventas',
-                monto: '\$$ventas',
+                monto: formatearMonto(ventas.toString()),
                 descripcion: '$cantidadProductos productos'
               )
             ),
@@ -119,7 +120,7 @@ class CajaAdminView extends ConsumerWidget {
             Expanded(
               child: CajaResumenCard(
                 titulo: 'Gastos',
-                monto: '\$$gastos',
+                monto: formatearMonto(gastos.toString()),
                 descripcion: 'Egresos del periodo'
               )
             ),

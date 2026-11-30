@@ -1,5 +1,5 @@
 import 'package:barbershop_app/core/theme/styles.dart';
-import 'package:barbershop_app/core/utils/time_format.dart';
+import 'package:barbershop_app/core/utils/string_formatter.dart';
 import 'package:barbershop_app/features/ordenes/models/orden.dart';
 import 'package:barbershop_app/features/usuarios/providers/usuario_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,7 +15,7 @@ class OrdenDetalleCard extends ConsumerWidget {
     final serviciosTexto = orden.servicios.isEmpty
         ? 'Ninguno'
         : orden.servicios
-              .map((s) => '${s.nombre} (${formatearMonto(s.precioAplicado)})')
+              .map((s) => '${s.nombre} (${formatearMonto(s.precioAplicado.toString())})')
               .join(', ');
 
     final productosTexto = orden.productos.isEmpty
@@ -23,7 +23,7 @@ class OrdenDetalleCard extends ConsumerWidget {
         : orden.productos
               .map(
                 (p) =>
-                    '${p.cantidad}x ${p.nombre} (${formatearMonto(p.subtotal)})',
+                    '${p.cantidad}x ${p.nombre} (${formatearMonto(p.subtotal.toString())})',
               )
               .join(', ');
 

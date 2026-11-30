@@ -2,6 +2,8 @@ import 'package:barbershop_app/features/caja/models/resumen_barbero.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:barbershop_app/core/theme/styles.dart';
 
+import '../../../core/utils/string_formatter.dart';
+
 class CajaTablaBarberos extends StatelessWidget {
   final List<ResumenBarbero> barberos;
 
@@ -43,12 +45,18 @@ class CajaTablaBarberos extends StatelessWidget {
 
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        child: Text('\$${barbero.totalCortes}'),
+                        child: Text(
+                          formatearMonto(
+                            barbero.totalCortes.toStringAsFixed(0),
+                          ),
+                        ),
                       ),
 
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        child: Text('\$${barbero.comision.toStringAsFixed(0)}'),
+                        child: Text(
+                          formatearMonto(barbero.comision.toStringAsFixed(0)),
+                        ),
                       ),
                     ],
                   );

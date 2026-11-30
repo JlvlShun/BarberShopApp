@@ -1,5 +1,5 @@
 import 'package:barbershop_app/core/theme/styles.dart';
-import 'package:barbershop_app/core/utils/time_format.dart';
+import 'package:barbershop_app/core/utils/string_formatter.dart';
 import 'package:barbershop_app/features/ordenes/models/orden.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -88,7 +88,7 @@ class ProductosSeleccionadosCard extends StatelessWidget {
                             Expanded(
                               flex: 3,
                               child: Text(
-                                formatearMonto(item.subtotal),
+                                formatearMonto(item.subtotal.toString()),
                                 textAlign: TextAlign.end,
                                 style: AppStyles.monto,
                               ),

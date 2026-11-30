@@ -1,11 +1,11 @@
 const _dias = [
-'Lunes',
-'Martes',
-'Miércoles',
-'Jueves',
-'Viernes',
-'Sabado',
-'Domingo',
+  'Lunes',
+  'Martes',
+  'Miércoles',
+  'Jueves',
+  'Viernes',
+  'Sabado',
+  'Domingo',
 ];
 
 const _meses = [
@@ -32,12 +32,18 @@ String formatearDia(DateTime fecha) =>
 String formatearFechaCorta(DateTime fecha) =>
     '${fecha.day} ${_meses[fecha.month - 1]}';
 
-String formatearMonto(int monto) {
-  final conPuntos = monto.toString().replaceAllMapped(
+String formatearMonto(String monto) {
+  final esNegativo = monto.trim().startsWith('-');
+  final soloDigitos = monto.replaceAll(RegExp(r'[^0-9]'), '');
+  if (soloDigitos.isEmpty) return '\$0';
+  final numeroLimpio = int.parse(soloDigitos).toString();
+
+  final conPuntos = numeroLimpio.replaceAllMapped(
     RegExp(r'(\d)(?=(\d{3})+$)'),
     (m) => '${m[1]}.',
   );
-  return '\$$conPuntos';
+
+  return '${esNegativo ? '-' : ''}\$$conPuntos';
 }
 
 bool mismoDia(DateTime a, DateTime b) =>

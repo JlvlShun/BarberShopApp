@@ -1,5 +1,5 @@
 import 'package:barbershop_app/core/theme/styles.dart';
-import 'package:barbershop_app/core/utils/time_format.dart';
+import 'package:barbershop_app/core/utils/string_formatter.dart';
 import 'package:barbershop_app/core/widgets/custom_app_bar.dart';
 import 'package:barbershop_app/features/catalogo/models/producto.dart';
 import 'package:barbershop_app/features/catalogo/providers/catalogo_providers.dart';
@@ -162,7 +162,7 @@ class _NuevoProductoScreen extends ConsumerState<NuevoProductoScreen> {
                     ),
                   ),
                   Text(
-                    formatearMonto(_totalOrden),
+                    formatearMonto(_totalOrden.toString()),
                     style: AppStyles.monto.copyWith(
                       fontWeight: FontWeight.bold,
                       fontSize: 18,

@@ -1,4 +1,4 @@
-import 'package:barbershop_app/core/utils/time_format.dart';
+import 'package:barbershop_app/core/utils/string_formatter.dart';
 import 'package:barbershop_app/features/transacciones/models/transaccion.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:barbershop_app/core/theme/styles.dart';
@@ -67,7 +67,7 @@ class OrdenResumenPagoCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const Text('Total a pagar'),
-                Text(formatearMonto(total), style: AppStyles.monto),
+                Text(formatearMonto(total.toString()), style: AppStyles.monto),
               ],
             ),
             const SizedBox(height: 16),

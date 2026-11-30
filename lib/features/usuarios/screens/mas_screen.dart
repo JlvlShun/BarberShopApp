@@ -14,6 +14,8 @@ import 'package:barbershop_app/features/usuarios/widgets/card_mas.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/utils/string_formatter.dart';
+
 class MasScreen extends ConsumerStatefulWidget {
   const MasScreen({super.key});
 
@@ -123,8 +125,7 @@ class _MasScreenState extends ConsumerState<MasScreen> {
                         children: [
                           const TextSpan(text: 'ROLES:   '),
                           TextSpan(
-                            text:
-                                usuario.roles.map((r) => r.name).join(', '),
+                            text: usuario.roles.map((r) => r.name).join(', '),
                             style: AppStyles.monto.copyWith(
                               color: AppColors.acentoClaro,
                             ),
@@ -238,11 +239,13 @@ class _MasScreenState extends ConsumerState<MasScreen> {
                       CardMas(
                         icono: Icons.receipt,
                         titulo: "Gastos del Mes",
-                        subtitulo: '\$${caja.totalEgresos.toString()}',
+                        subtitulo: formatearMonto(caja.totalEgresos.toString()),
                         accion: () => Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const GastosScreen())),
+                            builder: (context) => const GastosScreen(),
+                          ),
+                        ),
                       ),
                     ],
                   );
@@ -281,6 +284,10 @@ class _MasScreenState extends ConsumerState<MasScreen> {
                             padding: const EdgeInsets.only(bottom: 8),
                             child: CardMas(
                               titulo: u.nombre,
+                              subtitulo: u.roles
+                                  .map((r) => r.name)
+                                  .join(', ')
+                                  .toUpperCase(),
                               icono: Icons.people_outline,
                               accion: () {
                                 Navigator.of(context).push(
@@ -301,6 +308,7 @@ class _MasScreenState extends ConsumerState<MasScreen> {
               CardMas(
                 icono: Icons.person,
                 titulo: 'Perfil',
+                subtitulo: usuario.nombre.toUpperCase(),
                 accion: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(

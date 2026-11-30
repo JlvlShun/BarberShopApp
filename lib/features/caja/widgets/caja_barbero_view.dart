@@ -1,3 +1,4 @@
+import 'package:barbershop_app/core/utils/string_formatter.dart';
 import 'package:barbershop_app/features/caja/widgets/caja_resumen_card.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:barbershop_app/features/usuarios/models/usuario.dart';
@@ -42,7 +43,7 @@ class CajaBarberoView extends StatelessWidget {
           width: double.infinity,
           child: CajaResumenCard(
             titulo: 'Mis ganancias',
-            monto: '\$${comision.toStringAsFixed(0)}',
+            monto: formatearMonto(comision.toStringAsFixed(0)),
             descripcion: 'Comision del periodo seleccionado',
           ),
         ),
@@ -53,7 +54,7 @@ class CajaBarberoView extends StatelessWidget {
             Expanded(
               child: CajaResumenCard(
                 titulo: 'Total generado',
-                monto: '\$$totalGenerado',
+                monto: formatearMonto(totalGenerado.toString()),
                 descripcion: 'Antes de comision',
               ),
             ),
@@ -62,7 +63,7 @@ class CajaBarberoView extends StatelessWidget {
             Expanded(
               child: CajaResumenCard(
                 titulo: 'Cortes',
-                monto: '$cantidadCortes',
+                monto: cantidadCortes.toString(),
                 descripcion: 'Realizados',
               ),
             ),

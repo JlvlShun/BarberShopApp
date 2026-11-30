@@ -1,4 +1,4 @@
-import 'package:barbershop_app/core/utils/time_format.dart';
+import 'package:barbershop_app/core/utils/string_formatter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:barbershop_app/core/theme/styles.dart';
 import 'package:barbershop_app/features/transacciones/models/transaccion.dart';
@@ -16,7 +16,7 @@ const GastosItemWidget({
     final fecha = formatearFechaCorta(transaccion.fecha);
     final hora = formatearHora(transaccion.fecha);
     final concepto = transaccion.concepto;
-    final monto = '-${formatearMonto(transaccion.monto.abs())}';
+    final monto = '-${formatearMonto(transaccion.monto.abs().toString())}';
     final metodoPago = transaccion.metodoPago.name;
     const tipo = 'Gasto del local';
 

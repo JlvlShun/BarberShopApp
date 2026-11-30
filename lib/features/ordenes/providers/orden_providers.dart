@@ -2,7 +2,7 @@ import 'package:barbershop_app/core/providers/firebase_providers.dart';
 import 'package:barbershop_app/features/ordenes/repositories/orden_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/utils/time_format.dart';
+import '../../../core/utils/string_formatter.dart';
 import '../models/orden.dart';
 
 final ordenRepositoryProvider = Provider(

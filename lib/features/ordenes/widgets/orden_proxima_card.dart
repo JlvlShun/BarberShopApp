@@ -3,7 +3,7 @@ import 'package:barbershop_app/core/theme/styles.dart';
 import 'package:barbershop_app/features/ordenes/models/orden.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/utils/time_format.dart';
+import '../../../core/utils/string_formatter.dart';
 import '../screens/cobrar_orden_screen.dart';
 
 class OrdenProximaCard extends ConsumerWidget {
@@ -27,7 +27,7 @@ class OrdenProximaCard extends ConsumerWidget {
                 style: AppStyles.tituloSeccion,
               ),
               subtitle: Text(
-                'Total: ${formatearMonto(total)}',
+                'Total: ${formatearMonto(total.toString())}',
                 style: AppStyles.monto,
               ),
               trailing: Column(

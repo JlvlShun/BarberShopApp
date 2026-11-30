@@ -1,4 +1,4 @@
-import 'package:barbershop_app/core/utils/time_format.dart';
+import 'package:barbershop_app/core/utils/string_formatter.dart';
 import 'package:barbershop_app/features/caja/models/caja_filtro.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

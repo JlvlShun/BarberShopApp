@@ -3,7 +3,7 @@ import 'package:barbershop_app/features/ordenes/models/orden.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:barbershop_app/core/theme/styles.dart';
-import 'package:barbershop_app/core/utils/time_format.dart';
+import 'package:barbershop_app/core/utils/string_formatter.dart';
 
 class OrdenAgregarProductosCard extends ConsumerWidget {
   final List<ItemProducto> productosPendientes;
@@ -39,7 +39,7 @@ class OrdenAgregarProductosCard extends ConsumerWidget {
                   ...productos.map(
                     (producto) => ListTile(
                       title: Text(producto.nombre),
-                      subtitle: Text(formatearMonto(producto.precio)),
+                      subtitle: Text(formatearMonto(producto.precio.toString())),
                       trailing: IconButton(
                         onPressed: () {
                           onAgregarProducto(

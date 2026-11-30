@@ -1,5 +1,5 @@
 import 'package:barbershop_app/core/theme/colors.dart';
-import 'package:barbershop_app/core/utils/time_format.dart';
+import 'package:barbershop_app/core/utils/string_formatter.dart';
 import 'package:barbershop_app/features/usuarios/providers/usuario_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:barbershop_app/core/theme/styles.dart';
@@ -73,18 +73,15 @@ class OrdenCard extends ConsumerWidget {
               const SizedBox(width: 4),
               Expanded(
                 child: orden.barberoId == null
-                    ? Text('Sin barbero asignado', style: AppStyles.detalle)
+                    ? SizedBox.shrink()
                     : ref
                           .watch(nombreUsuarioProvider(orden.barberoId!))
                           .when(
                             loading: () =>
                                 Text('Cargando...', style: AppStyles.detalle),
-                            error: (_, _) => Text(
-                              'Barbero no encontrado',
-                              style: AppStyles.detalle,
-                            ),
+                            error: (_, _) => SizedBox.shrink(),
                             data: (nombre) => Text(
-                              nombre ?? 'Sin nombre',
+                              nombre ?? '',
                               style: AppStyles.detalle,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -98,7 +95,7 @@ class OrdenCard extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              '\$$total',
+              formatearMonto(total.toString()),
               style: AppStyles.monto.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(width: 12),

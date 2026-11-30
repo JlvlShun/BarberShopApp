@@ -1,3 +1,4 @@
+import 'package:barbershop_app/core/utils/string_formatter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:barbershop_app/core/theme/colors.dart';
 
@@ -105,7 +106,7 @@ class CajaMetodosPago extends StatelessWidget {
 
           Expanded(child: Text(nombre)),
 
-          Text('\$$monto'),
+          Text(formatearMonto(monto.toString())),
         ],
       ),
     );

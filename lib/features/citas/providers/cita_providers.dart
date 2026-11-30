@@ -2,7 +2,7 @@ import 'package:barbershop_app/core/providers/firebase_providers.dart';
 import 'package:barbershop_app/features/citas/repositories/cita_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/utils/time_format.dart';
+import '../../../core/utils/string_formatter.dart';
 import '../models/cita.dart';
 
 final citaRepositoryProvider = Provider(

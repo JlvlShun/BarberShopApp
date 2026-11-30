@@ -2,7 +2,7 @@ import 'package:barbershop_app/core/providers/fecha_notifier.dart';
 import 'package:barbershop_app/core/theme/styles.dart';
 import 'package:barbershop_app/core/widgets/custom_app_bar.dart';
 import 'package:barbershop_app/core/widgets/custom_bottom_nav.dart';
-import 'package:barbershop_app/core/utils/time_format.dart';
+import 'package:barbershop_app/core/utils/string_formatter.dart';
 import 'package:barbershop_app/core/widgets/caja_fecha_navegacion.dart';
 import 'package:barbershop_app/features/citas/providers/cita_providers.dart';
 import 'package:barbershop_app/features/citas/screen/cita_form_screen.dart';
