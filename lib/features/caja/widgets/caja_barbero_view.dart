@@ -13,7 +13,7 @@ class CajaBarberoView extends StatelessWidget {
     super.key,
     required this.usuario,
     required this.transacciones,
-    required this.ordenes
+    required this.ordenes,
   });
 
   @override

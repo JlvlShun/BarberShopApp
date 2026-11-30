@@ -31,7 +31,8 @@ class AgendaScreen extends ConsumerWidget {
         return Scaffold(
           appBar: CustomAppBar(
             titulo: usuario!.esAdmin ? 'Agenda del Local' : 'Agenda',
-            subtitulo: usuario.nombre,
+            subtitulo:
+                '${usuario.nombre} - ${usuario.roles.map((r) => r.name).join(', ')}',
             acciones: [
               IconButton(
                 onPressed: () {
@@ -95,7 +96,8 @@ class AgendaScreenBodyWidget extends ConsumerStatefulWidget {
       _AgendaScreenBodyWidgetState();
 }
 
-class _AgendaScreenBodyWidgetState extends ConsumerState<AgendaScreenBodyWidget> {
+class _AgendaScreenBodyWidgetState
+    extends ConsumerState<AgendaScreenBodyWidget> {
   late String _barberoSeleccionadoId;
 
   @override
@@ -232,7 +234,7 @@ class _AgendaScreenBodyWidgetState extends ConsumerState<AgendaScreenBodyWidget>
                           final cita = citas[index];
                           return CitaCard(
                             cita: cita,
-                            onTap: () {
+                            onLongPress: () {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(

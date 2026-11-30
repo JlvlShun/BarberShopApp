@@ -28,8 +28,17 @@ final barberosActivosProvider = FutureProvider<List<Usuario>>((ref) async {
       .toList();
 });
 
+final nombreUsuarioProvider = FutureProvider.family<String?, String>((
+  ref,
+  uid,
+) {
+  return ref.watch(usuarioRepositoryProvider).obtenerNombreUsuarioPorId(uid);
+});
+
 final barberosProvider = FutureProvider<List<Usuario>>((ref) {
-  return ref.watch(usuarioRepositoryProvider).obtenerUsuariosPorRol(Rol.admin);
+  return ref
+      .watch(usuarioRepositoryProvider)
+      .obtenerUsuariosPorRol(Rol.barbero);
 });
 
 final usuarioPorIdProvider = StreamProvider.family<Usuario?, String>((

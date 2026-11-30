@@ -23,7 +23,10 @@ class CitaFormScreen extends ConsumerStatefulWidget {
 class _CitaFormScreenState extends ConsumerState<CitaFormScreen> {
   final _clienteController = TextEditingController();
   DateTime _fecha = DateTime.now();
-  TimeOfDay _hora = const TimeOfDay(hour: 12, minute: 0);
+  TimeOfDay _hora = TimeOfDay(
+    hour: DateTime.now().hour,
+    minute: DateTime.now().minute,
+  );
   String? _idBarbero;
   bool _guardando = false;
 
@@ -227,7 +230,7 @@ class _CitaFormScreenState extends ConsumerState<CitaFormScreen> {
     }
   }
 
-  Future<void> _marcarCorteRealizado() async {
+  Future<void> _marcarCorteRealizado(Cita cita) async {
     final serviciosElegidos = await showModalBottomSheet<List<ItemServicio>>(
       context: context,
       isScrollControlled: true,
@@ -242,7 +245,7 @@ class _CitaFormScreenState extends ConsumerState<CitaFormScreen> {
     try {
       await ref
           .read(ordenRepositoryProvider)
-          .completarCita(cita: widget.cita!, servicios: serviciosElegidos);
+          .completarCita(cita: cita, servicios: serviciosElegidos);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -376,7 +379,8 @@ class _CitaFormScreenState extends ConsumerState<CitaFormScreen> {
               const SizedBox(height: 10),
               if (_esEdicion) ...[
                 ElevatedButton.icon(
-                  onPressed: _guardando ? null : _marcarCorteRealizado,
+                  onPressed: () =>
+                      _guardando ? null : _marcarCorteRealizado(widget.cita!),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.realizada,
                     foregroundColor: AppColors.textoPrincipal,

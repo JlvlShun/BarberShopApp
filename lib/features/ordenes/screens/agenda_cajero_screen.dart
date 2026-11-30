@@ -1,15 +1,18 @@
+import 'package:barbershop_app/core/providers/fecha_notifier.dart';
 import 'package:barbershop_app/core/theme/styles.dart';
+import 'package:barbershop_app/core/utils/time_format.dart';
 import 'package:barbershop_app/core/widgets/custom_app_bar.dart';
 import 'package:barbershop_app/core/widgets/custom_bottom_nav.dart';
 import 'package:barbershop_app/features/ordenes/widgets/orden_card.dart';
+import 'package:barbershop_app/features/ordenes/widgets/orden_proxima_card.dart';
 import 'package:barbershop_app/features/usuarios/providers/usuario_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:barbershop_app/features/ordenes/providers/orden_providers.dart';
 import 'package:barbershop_app/features/ordenes/screens/nuevo_producto_screen.dart';
 
-import '../../../core/theme/colors.dart';
-import '../../../core/utils/time_format.dart';
+import '../../../core/widgets/caja_fecha_navegacion.dart';
+import 'cobrar_orden_screen.dart';
 
 class AgendaCajeroScreen extends ConsumerWidget {
   const AgendaCajeroScreen({super.key});
@@ -21,12 +24,17 @@ class AgendaCajeroScreen extends ConsumerWidget {
       loading: () => CircularProgressIndicator(),
       error: ((error, stack) => Text('$error')),
       data: (usuario) {
+        if (usuario == null) {
+          return Scaffold(body: Center(child: Text('Usuario inválido')));
+        }
         return Scaffold(
-          appBar: CustomAppBar(titulo: 'Ordenes'),
+          appBar: CustomAppBar(
+            titulo: 'Ordenes',
+            subtitulo:
+                '${usuario.nombre} - ${usuario.roles.map((r) => r.name).join(', ')}',
+          ),
 
-          bottomNavigationBar: usuario == null
-              ? null
-              : CustomBottomNav(usuario: usuario),
+          bottomNavigationBar: CustomBottomNav(usuario: usuario),
           floatingActionButton: FloatingActionButton(
             onPressed: () {
               Navigator.push(
@@ -45,81 +53,77 @@ class AgendaCajeroScreen extends ConsumerWidget {
   }
 }
 
-class AgendaCajeroBodyWidget extends ConsumerWidget {
+class AgendaCajeroBodyWidget extends ConsumerStatefulWidget {
   const AgendaCajeroBodyWidget({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AgendaCajeroBodyWidget> createState() =>
+      _AgendaCajeroBodyWidgetState();
+}
+
+class _AgendaCajeroBodyWidgetState
+    extends ConsumerState<AgendaCajeroBodyWidget> {
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final fechaSeleccionada = ref.watch(diaProvider);
     final ordenProxAsync = ref.watch(ordenProximaProvider);
-    final ordenesAsync = ref.watch(ordenesPendientesProvider);
-    return Column(
-      children: [
-        Padding(
-          padding: AppStyles.paddingPantalla,
-          child: ordenProxAsync.when(
-            data: (ordenProxima) {
-              if (ordenProxima == null) {
-                return const Center(child: Text('No hay proxima orden'));
-              }
-              return OrdenCard(orden: ordenProxima);
-            },
-            error: (error, stack) => Center(child: Text('Error: $error')),
-            loading: () => const Center(child: CircularProgressIndicator()),
-          ),
-        ),
-        Expanded(
-          child: ordenesAsync.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, stack) => Center(child: Text('Error: $error')),
-            data: (ordenes) {
-              if (ordenes.isEmpty) {
-                return const Center(child: Text('No hay ordenes pendientes'));
-              }
+    final ordenesAsync = ref.watch(ordenesPorDiaProvider(fechaSeleccionada));
 
-              return ListView.separated(
-                padding: const EdgeInsets.all(20),
-                itemCount: ordenes.length,
-                separatorBuilder: (context, index) =>
-                    const SizedBox(height: 16),
-                itemBuilder: (context, index) {
-                  final orden = ordenes[index];
-
-                  return Card(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      side: const BorderSide(color: AppColors.acento),
-                    ),
-                    child: ListTile(
-                      title: Text(
-                        orden.nombreCliente ?? 'Venta Directa',
-                        style: AppStyles.textoTarjeta,
-                      ),
-                      subtitle: Text(
-                        '\$${orden.montoTotal}',
-                        style: AppStyles.detalle,
-                      ),
-                      trailing: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text(
-                            formatearFechaCorta(orden.fecha),
-                            style: AppStyles.detalle,
-                          ),
-                          Text(
-                            formatearHora(orden.fecha),
-                            style: AppStyles.detalle,
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              );
-            },
+    return Padding(
+      padding: AppStyles.paddingPantalla,
+      child: Column(
+        children: [
+          SelectorNavegacion(
+            textoPeriodo: obtenerTextoPeriodo('Dia', fechaSeleccionada),
+            onAnterior: () => ref.read(diaProvider.notifier).moverDia(-1),
+            onSiguiente: () => ref.read(diaProvider.notifier).moverDia(1),
           ),
-        ),
-      ],
+          SizedBox(height: 12),
+          if (ordenProxAsync.value != null) ...[
+            OrdenProximaCard(orden: ordenProxAsync.value!),
+          ],
+          SizedBox(height: 8),
+          Expanded(
+            child: ordenesAsync.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (error, stack) => Center(child: Text('Error: $error')),
+              data: (ordenes) {
+                if (ordenes.isEmpty) {
+                  return const Center(child: Text('No hay ordenes pendientes'));
+                }
+
+                return ListView.separated(
+                  padding: const EdgeInsets.only(top: 20, bottom: 20),
+                  itemCount: ordenes.length,
+                  separatorBuilder: (context, index) =>
+                      const SizedBox(height: 16),
+                  itemBuilder: (context, index) {
+                    final orden = ordenes[index];
+
+                    return OrdenCard(
+                      orden: orden,
+                      onLongPress: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                CobrarOrdenScreen(orden: orden),
+                          ),
+                        );
+                      },
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

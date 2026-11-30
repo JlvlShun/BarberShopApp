@@ -1,86 +1,72 @@
 import 'package:barbershop_app/core/theme/styles.dart';
 import 'package:barbershop_app/core/utils/time_format.dart';
 import 'package:barbershop_app/features/ordenes/models/orden.dart';
+import 'package:barbershop_app/features/usuarios/providers/usuario_providers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class OrdenDetalleCard extends StatelessWidget {
+class OrdenDetalleCard extends ConsumerWidget {
   final Orden orden;
-  final List<ItemProducto> productos;
 
-  const OrdenDetalleCard({
-    super.key,
-    required this.orden,
-    required this.productos,
-  });
+  const OrdenDetalleCard({super.key, required this.orden});
 
   @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: AppStyles.paddingTarjeta,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              orden.nombreCliente ?? 'Venta directa',
-              style: AppStyles.tituloSeccion,
-            ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final serviciosTexto = orden.servicios.isEmpty
+        ? 'Ninguno'
+        : orden.servicios
+              .map((s) => '${s.nombre} (${formatearMonto(s.precioAplicado)})')
+              .join(', ');
 
-            const SizedBox(height: 16),
+    final productosTexto = orden.productos.isEmpty
+        ? 'Ninguno'
+        : orden.productos
+              .map(
+                (p) =>
+                    '${p.cantidad}x ${p.nombre} (${formatearMonto(p.subtotal)})',
+              )
+              .join(', ');
 
-            if (orden.servicios.isNotEmpty)
-              Card(
-                child: Padding(
-                  padding: AppStyles.paddingTarjeta,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Servicios realizados',
+    return SizedBox(
+      width: double.infinity,
+      child: Card(
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: AppStyles.paddingTarjeta,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Datos de orden', style: AppStyles.tituloSeccion),
+              const SizedBox(height: 8),
+              Text(
+                'Cliente: ${orden.nombreCliente ?? 'Sin nombre'}',
+                style: AppStyles.textoTarjeta,
+              ),
+              if (orden.barberoId != null) ...[
+                const SizedBox(height: 4),
+                ref
+                    .watch(nombreUsuarioProvider(orden.barberoId!))
+                    .when(
+                      loading: () => Text(
+                        'Barbero: Cargando...',
                         style: AppStyles.textoTarjeta,
                       ),
-
-                      const SizedBox(height: 8),
-
-                      ...orden.servicios.map(
-                        (servicio) => ListTile(
-                          title: Text(servicio.nombre),
-                          trailing: Text(
-                            formatearMonto(servicio.precioAplicado),
-                          ),
-                        ),
+                      error: (_, _) => Text(
+                        'Barbero: No encontrado',
+                        style: AppStyles.textoTarjeta,
                       ),
-                    ],
-                  ),
-                ),
-              ),
-
-            const SizedBox(height: 12),
-
-            if (productos.isNotEmpty)
-              Card(
-                child: Padding(
-                  padding: AppStyles.paddingTarjeta,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Productos', style: AppStyles.textoTarjeta),
-
-                      const SizedBox(height: 8),
-
-                      ...productos.map(
-                        (producto) => ListTile(
-                          title: Text(
-                            '${producto.nombre} x ${producto.cantidad}',
-                          ),
-                          trailing: Text(formatearMonto(producto.subtotal)),
-                        ),
+                      data: (nombre) => Text(
+                        'Barbero: ${nombre ?? 'Sin nombre'}',
+                        style: AppStyles.textoTarjeta,
                       ),
-                    ],
-                  ),
-                ),
-              ),
-          ],
+                    ),
+              ],
+              const SizedBox(height: 4),
+              Text('Servicios: $serviciosTexto', style: AppStyles.textoTarjeta),
+              const SizedBox(height: 4),
+              Text('Productos: $productosTexto', style: AppStyles.textoTarjeta),
+            ],
+          ),
         ),
       ),
     );
